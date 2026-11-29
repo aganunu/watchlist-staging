@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta17-staging-history1">
+<meta name="watchlist-build" content="beta17-staging-history1-tvfix1">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -205,10 +205,20 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
 
 .b17-stack{display:grid;gap:8px;margin-block:10px}.b17-episode{text-align:left;white-space:normal}.b17-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.b17-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.b17-calendar button{padding:5px 2px;min-width:0;min-height:44px;display:grid;place-content:center}.b17-calendar small,.b17-record small{display:block;color:var(--muted);font-size:12px}.b17-calendar .b17-has{border-color:var(--gold);color:var(--gold2)}.b17-calendar [aria-pressed=true]{background:var(--gold);color:var(--bg)}.b17-calendar [aria-pressed=true] small{color:inherit}.b17-record{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:5px}.b17-record button{justify-self:start}
 
+/* Beta 18: isolate modal scroll and turn whole settings rows into controls. */
+html.tvfix-modal-lock,html.tvfix-modal-lock body{overflow:hidden;overscroll-behavior:none}
+html.tvfix-modal-lock #modalBg{overscroll-behavior:none}
+#modal{overscroll-behavior:contain;scroll-padding-block:12px;-webkit-overflow-scrolling:touch}
+.setting-row.tvfix-setting{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+.tvfix-setting>span:nth-child(2){min-width:0}.tvfix-setting .tvfix-arrow{color:var(--gold2);font-weight:800;font-size:1.35em;padding:8px 4px}
+.tvfix-setting:focus{outline:3px solid var(--gold2);outline-offset:2px}
+
+#modalBg{overflow:hidden}
+
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING BETA 17 H1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING BETA 17 H1 TVFIX1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -1237,12 +1247,12 @@ function openModal(html,options={}){
   const wasHidden=$('#modalBg').classList.contains('hidden');
   if(wasHidden&&isTvFocusable(document.activeElement))tvModalReturnFocus=document.activeElement;
   const tvAutofocus=tvKeyboardMode;
-  modalBackdropPointerId=null;modalDismissible=options.dismissible!==false;$('#modal').innerHTML=`${modalDismissible?'<button class="small-btn close" aria-label="Закрыть" onclick="closeModal()">✕</button>':''}${html}`;$('#modalBg').classList.remove('hidden');rc5InstallKeyboardButtons();rc7Layout();
+  modalBackdropPointerId=null;modalDismissible=options.dismissible!==false;$('#modal').innerHTML=`${modalDismissible?'<button class="small-btn close" aria-label="Закрыть" onclick="closeModal()">✕</button>':''}${html}`;$('#modalBg').classList.remove('hidden');$('#modal').scrollTop=0;tvfixSetModalLock(true);rc5InstallKeyboardButtons();rc7Layout();
   if(tvAutofocus)requestAnimationFrame(()=>{if(!$('#modalBg').classList.contains('hidden')&&!$('#modal').contains(document.activeElement))focusTvElement(initialModalFocus())});
 }
 function closeModal(options={}){
   if(!modalDismissible&&!options.force)return;const returnFocus=tvModalReturnFocus;tvModalReturnFocus=null;modalBackdropPointerId=null;modalDismissible=true;
-  $('#modalBg').classList.add('hidden');const profileSection=activeProfileRouteSection;activeProfileRouteSection='';
+  $('#modalBg').classList.add('hidden');tvfixSetModalLock(false);const profileSection=activeProfileRouteSection;activeProfileRouteSection='';
   if(profileSection&&options.route!==false&&!appRouteApplying&&appRouteReady){
     if(history.state?.watchlistRoute===appRouteHash('profile',{section:profileSection})&&history.state?.parentRoute==='#profile')history.back();
     else{showView('profile',{restore:true,scrollTop:false,route:false});writeAppRoute('#profile',{replace:true})}
@@ -1258,7 +1268,7 @@ function isTvFocusable(element){
   const style=getComputedStyle(element),rect=element.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
 }
 function tvFocusableElements(root=document){return [...root.querySelectorAll(TV_FOCUSABLE)].filter(isTvFocusable)}
-function focusTvElement(element){if(!isTvFocusable(element))return false;element.dataset.tvFocusable='true';element.focus({preventScroll:true});const carousel=element.closest('.carousel');element.scrollIntoView({block:'nearest',inline:carousel?'center':'nearest',behavior:'auto'});if(carousel)requestAnimationFrame(()=>updateCarouselNavigation(carousel));return document.activeElement===element}
+function focusTvElement(element){if(!isTvFocusable(element))return false;element.dataset.tvFocusable='true';element.focus({preventScroll:true});if(tvfixModalOpen()&&tvfixReveal(element))return document.activeElement===element;const carousel=element.closest('.carousel');element.scrollIntoView({block:'nearest',inline:carousel?'center':'nearest',behavior:'auto'});if(carousel)requestAnimationFrame(()=>updateCarouselNavigation(carousel));return document.activeElement===element}
 function tvFocusDescriptor(element){
   if(!element)return null;if(element.id)return {id:element.id};
   if(element.dataset?.id)return {dataId:element.dataset.id,role:detailTriggerRole(element)};
@@ -1301,7 +1311,7 @@ function tvContentToPrimaryNav(active,direction,viewCandidates){
   const navView=currentView==='detail'||currentView==='player'?(detailNavState?.sourceView||'home'):currentView;return nav.querySelector(`[data-view="${navView}"]`)||tvFocusableElements(nav)[0]||null;
 }
 function handleTvDirection(event){
-  if(currentView==='player'||event.defaultPrevented||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+  if((currentView==='player'&&!tvfixModalOpen())||event.defaultPrevented||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
   const modalOpen=!$('#modalBg').classList.contains('hidden');
   if(modalOpen&&$('#homeInviteForm')&&['ArrowUp','ArrowDown'].includes(event.key)&&(event.target.id==='modalBack'||event.target.closest?.('#homeInviteForm')))return;
   if(isTvEditable(event.target))return;const candidates=tvNavigationCandidates(modalOpen);if(!candidates.length)return;
@@ -1314,7 +1324,7 @@ function handleTvBack(event){
   if(currentView==='detail'){event.preventDefault();event.stopPropagation();backFromDetailPage()}
 }
 document.addEventListener('pointerdown',()=>{tvKeyboardMode=false},{capture:true,passive:true});
-document.addEventListener('keydown',event=>{if(rc5KeyboardEvent(event)||rc7ActivateSearch(event))return;if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
+document.addEventListener('keydown',event=>{if(rc5KeyboardEvent(event)||rc7ActivateSearch(event)||tvfixModalKeys(event))return;if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
 
 function openSubModal(title, bodyHtml, backFn){
   openModal(`<div class="modal-nav"><button class="modal-back" id="modalBack">← Назад</button></div><h2>${title}</h2>${bodyHtml}`);
@@ -2507,7 +2517,7 @@ const playerRemoteController={
   activate(){if(this.active)return;this.active=true;this.handler=e=>this.onKey(e);document.addEventListener('keydown',this.handler,true)},
   deactivate(){if(!this.active)return;document.removeEventListener('keydown',this.handler,true);this.handler=null;this.active=false},
   async onKey(e){
-    if(currentView!=='player')return;const editable=e.target?.matches?.('input,textarea,select,[contenteditable="true"]')||e.target?.isContentEditable,playerRange=e.target?.matches?.('.native-local-range');if(editable&&!playerRange&&!['Escape','BrowserBack','GoBack'].includes(e.key))return;
+    if(currentView!=='player'||tvfixModalOpen()||e.defaultPrevented)return;const editable=e.target?.matches?.('input,textarea,select,[contenteditable="true"]')||e.target?.isContentEditable,playerRange=e.target?.matches?.('.native-local-range');if(editable&&!playerRange&&!['Escape','BrowserBack','GoBack'].includes(e.key))return;
     if(['Escape','Backspace','BrowserBack','GoBack'].includes(e.key)){
       e.preventDefault();e.stopImmediatePropagation();if(!$('#modalBg').classList.contains('hidden')){const modalBack=$('#modalBack');modalBack?modalBack.click():closeModal();return}
       if(document.fullscreenElement){try{await document.exitFullscreen()}catch(_){}return}
@@ -3151,17 +3161,9 @@ function openTechPanel(options={}){
   markProfileRouteSection('settings',{route:options.route!==false});
   const hasToken=!!localStorage.getItem(TOKEN_KEY);
   openModal(`<h2>⚙️ Настройки и TMDB</h2><label>Оформление <select id="rc5Theme"><option value="dark">Тёмное</option><option value="warm">Тёплое</option></select></label><label>Клавиатура поиска <select id="rc7KeyboardMode"><option value="auto">Автоматически (TV — встроенная)</option><option value="builtin">Встроенная Watchlist</option><option value="native">Системная / физическая</option></select></label>
-    <div class="setting-row"><div style="font-size:26px">⌂</div><div><b>Главный экран</b><small>Порядок и видимость полок</small></div><button type="button" id="b16HomeSettings" aria-label="Настроить главную">›</button></div>
-    <div class="setting-row">
-      <div style="font-size:26px">🔑</div>
-      <div><b>TMDB Token</b><small>${hasToken?'Сохранён на этом устройстве':'Не найден'}</small></div>
-      <button id="tmdbTokenManage" aria-label="Открыть настройки TMDB Token">›</button>
-    </div>
-    <div class="setting-row">
-      <div style="font-size:26px">✨</div>
-      <div><b>TMDB-кэш</b><small>${Object.keys(state.tmdbMeta||{}).length} карточек</small></div>
-      <button id="tmdbCacheManage" aria-label="Открыть настройки TMDB-кэша">›</button>
-    </div>
+    <button type="button" class="setting-row tvfix-setting" id="b16HomeSettings"><span style="font-size:26px" aria-hidden="true">⌂</span><span><b>Главный экран</b><small>Порядок и видимость полок</small></span><span class="tvfix-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="setting-row tvfix-setting" id="tmdbTokenManage"><span style="font-size:26px" aria-hidden="true">🔑</span><span><b>TMDB Token</b><small>${hasToken?'Сохранён на этом устройстве':'Не найден'}</small></span><span class="tvfix-arrow" aria-hidden="true">›</span></button>
+    <button type="button" class="setting-row tvfix-setting" id="tmdbCacheManage"><span style="font-size:26px" aria-hidden="true">✨</span><span><b>TMDB-кэш</b><small>${Object.keys(state.tmdbMeta||{}).length} карточек</small></span><span class="tvfix-arrow" aria-hidden="true">›</span></button>
     <div style="margin-top:14px"><button class="small-btn gold" id="safeRepairTech">🛡️ Безопасное обновление</button></div>
     <p style="color:var(--muted)">Технические параметры спрятаны сюда, чтобы не перегружать основной интерфейс.</p>`);
   $('#rc5Theme').value=rc5Theme();$('#rc5Theme').onchange=e=>rc5ApplyTheme(e.target.value,true);
@@ -3895,7 +3897,7 @@ function b16ShelfNodes(){return {tonight:$('#tonightSlot'),continue:$('#continue
 function b16ApplyShelves(){const host=$('#b16Shelves');if(!host)return;const nodes=b16ShelfNodes();const wanted=b16ShelfPrefs.order.map(k=>nodes[k]).filter(Boolean);if(wanted.some((n,i)=>host.children[i]!==n)){const active=document.activeElement;for(const n of wanted)host.append(n);if(active&&isTvFocusable(active))active.focus({preventScroll:true})}for(const [key,node] of Object.entries(nodes)){if(node)node.classList.toggle('b16-shelf-off',!b16ShelfEnabled(key))}}
 let b16RecSignature='';
 function b16RenderHome(){b16ApplyShelves();const box=$('#b16RecCarousel'),section=$('#b16Recommendations');if(!box||!section||!b16ShelfEnabled('recommend'))return;const rec=b16Recommend(b16Models(items)),markup=rec.length?rec.map(m=>cardHTML(m.item).replace(/<\/div><\/article>$/,`<span class="b16-reason">${esc(m.reason)}</span></div></article>`)).join(''):'<div class="empty">Добавляй фильмы в избранное и отмечай просмотренные. Здесь появятся непросмотренные позиции твоей библиотеки с общими жанрами.</div>';if(b16RecSignature!==markup){b16RecSignature=markup;const old=document.activeElement,focused=box.contains(old)?old.closest('.media-card')?.dataset.id:null,left=box.scrollLeft;box.classList.toggle('favorites-empty',!rec.length);box.innerHTML=markup;box.scrollLeft=left;bindDetailTriggers(box);bindCarouselNavigation(box);if(focused){const card=[...box.querySelectorAll('.media-card')].find(x=>x.dataset.id===focused);(card?.querySelector('.detail-poster')||$('#b16PickBtn'))?.focus({preventScroll:true})}}}
-function b16OpenHomeSettings(focusId){const rows=b16ShelfPrefs.order.map((key,i)=>`<div class="b16-config-row"><span>${esc(B16_SHELF_NAMES[key])}</span><button type="button" class="small-btn" id="b16-show-${key}" data-b16-toggle="${key}" aria-pressed="${b16ShelfEnabled(key)}">${b16ShelfEnabled(key)?'Видна':'Скрыта'}</button><button type="button" class="small-btn" id="b16-up-${key}" data-b16-move="${key}" data-step="-1" aria-label="Выше: ${esc(B16_SHELF_NAMES[key])}" ${i===0?'disabled':''}>↑</button><button type="button" class="small-btn" id="b16-down-${key}" data-b16-move="${key}" data-step="1" aria-label="Ниже: ${esc(B16_SHELF_NAMES[key])}" ${i===b16ShelfPrefs.order.length-1?'disabled':''}>↓</button></div>`).join('');openModal(`<h2>Настроить главную</h2><p class="b16-muted">Порядок и видимость сохраняются на этом устройстве. Скрытие полки не удаляет фильмы и отметки.</p>${rows}<p id="b16PrefsStatus" role="status"></p><div class="b16-actions"><button type="button" class="small-btn" id="b16ResetShelves">Сбросить</button><button type="button" class="small-btn gold" id="b16FinishShelves">Готово</button></div>`);const apply=(id)=>{const saved=b16Save(B16_SHELF_KEY,b16ShelfPrefs);renderCarousels();b16OpenHomeSettings(id);if(!saved)$('#b16PrefsStatus').textContent='Не удалось сохранить: настройка действует до перезагрузки.'};$$('#modal [data-b16-toggle]').forEach(b=>b.onclick=()=>{const key=b.dataset.b16Toggle;b16ShelfPrefs.hidden=b16ShelfEnabled(key)?[...b16ShelfPrefs.hidden,key]:b16ShelfPrefs.hidden.filter(x=>x!==key);apply(b.id)});$$('#modal [data-b16-move]').forEach(b=>b.onclick=()=>{b16ShelfPrefs=b16MoveShelf(b16ShelfPrefs,b.dataset.b16Move,Number(b.dataset.step));apply(b.id)});$('#b16ResetShelves').onclick=()=>{b16ShelfPrefs=b16NormalizeShelves(null);apply('b16ResetShelves')};$('#b16FinishShelves').onclick=()=>{openTechPanel({route:false});requestAnimationFrame(()=>$('#b16HomeSettings')?.focus())};if(focusId)requestAnimationFrame(()=>{const b=document.getElementById(focusId);(b&&!b.disabled?b:$('#b16FinishShelves'))?.focus()})}
+function b16OpenHomeSettings(focusId){const savedScroll=focusId?$('#modal').scrollTop:0;const rows=b16ShelfPrefs.order.map((key,i)=>`<div class="b16-config-row"><span>${esc(B16_SHELF_NAMES[key])}</span><button type="button" class="small-btn" id="b16-show-${key}" data-b16-toggle="${key}" aria-pressed="${b16ShelfEnabled(key)}">${b16ShelfEnabled(key)?'Видна':'Скрыта'}</button><button type="button" class="small-btn" id="b16-up-${key}" data-b16-move="${key}" data-step="-1" aria-label="Выше: ${esc(B16_SHELF_NAMES[key])}" ${i===0?'disabled':''}>↑</button><button type="button" class="small-btn" id="b16-down-${key}" data-b16-move="${key}" data-step="1" aria-label="Ниже: ${esc(B16_SHELF_NAMES[key])}" ${i===b16ShelfPrefs.order.length-1?'disabled':''}>↓</button></div>`).join('');openModal(`<div class="modal-nav"><button type="button" class="modal-back" id="modalBack">← Назад</button></div><h2>Настроить главную</h2><p class="b16-muted">Порядок и видимость сохраняются на этом устройстве. Скрытие полки не удаляет фильмы и отметки.</p>${rows}<p id="b16PrefsStatus" role="status"></p><div class="b16-actions"><button type="button" class="small-btn" id="b16ResetShelves">Сбросить</button><button type="button" class="small-btn gold" id="b16FinishShelves">Готово</button></div>`);const apply=(id)=>{const saved=b16Save(B16_SHELF_KEY,b16ShelfPrefs);renderCarousels();b16OpenHomeSettings(id);if(!saved)$('#b16PrefsStatus').textContent='Не удалось сохранить: настройка действует до перезагрузки.'};$$('#modal [data-b16-toggle]').forEach(b=>b.onclick=()=>{const key=b.dataset.b16Toggle;b16ShelfPrefs.hidden=b16ShelfEnabled(key)?[...b16ShelfPrefs.hidden,key]:b16ShelfPrefs.hidden.filter(x=>x!==key);apply(b.id)});$$('#modal [data-b16-move]').forEach(b=>b.onclick=()=>{b16ShelfPrefs=b16MoveShelf(b16ShelfPrefs,b.dataset.b16Move,Number(b.dataset.step));apply(b.id)});$('#b16ResetShelves').onclick=()=>{b16ShelfPrefs=b16NormalizeShelves(null);apply('b16ResetShelves')};const back=()=>{openTechPanel({route:false});requestAnimationFrame(()=>focusTvElement($('#b16HomeSettings')))};$('#b16FinishShelves').onclick=back;$('#modalBack').onclick=back;if(focusId)requestAnimationFrame(()=>{if(!$('#b16FinishShelves'))return;$('#modal').scrollTop=savedScroll;const b=document.getElementById(focusId);focusTvElement(b&&!b.disabled?b:$('#b16FinishShelves'))})}
 const B16_PICK_DEFAULT={type:'M',minutes:120,rating:7.5,genre:'all',mood:'any',unwatched:true,unknown:false};
 let b16Picker={...B16_PICK_DEFAULT},b16PickerRan=false,b16Page=0;
 function b16Fields(){return {type:{label:'Тип',values:[['M','Фильмы'],['S','Сериалы'],['all','Любой']]},minutes:{label:'До',values:[[0,'Без ограничения'],[60,'60 мин'],[90,'90 мин'],[120,'120 мин'],[150,'150 мин'],[180,'180 мин']]},rating:{label:'Рейтинг от',values:[[0,'Любой'],[6,'6.0'],[7,'7.0'],[7.5,'7.5'],[8,'8.0'],[8.5,'8.5'],[9,'9.0']]},genre:{label:'Жанр',values:[['all','Любой'],...[...new Set(items.flatMap(b16Genres))].sort((a,b)=>a.localeCompare(b,'ru')).map(g=>[g,g])]},mood:{label:'Настроение',values:[['any','Любое'],['light','Лёгкое'],['tense','Напряжённое'],['inspire','Вдохновляющее'],['dynamic','Динамичное']]}}}
@@ -3970,6 +3972,76 @@ function b17OpenJournal(){const today=new Date();let year=today.getFullYear(),mo
 }
 $('#profileJournal').onclick=b17OpenJournal;
 
+// Beta 18: modal isolation. Never move the underlying page to reveal an item in a modal.
+function tvfixModalOpen(){const bg=document.getElementById('modalBg');return !!bg&&!bg.classList.contains('hidden')}
+function tvfixSetModalLock(open){
+  document.documentElement.classList.toggle('tvfix-modal-lock',!!open);
+  const modal=document.getElementById('modal');if(!modal)return;
+  if(open){modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Окно');}
+  else{modal.removeAttribute('aria-modal');modal.removeAttribute('aria-label')}
+}
+function tvfixReveal(el,modal=document.getElementById('modal')){
+  if(!el||!modal?.contains(el))return false;
+  // Reveal controls inside horizontal strips and nested scrollers first, then the modal.
+  for(let box=el.parentElement;box;box=box.parentElement){
+    const style=getComputedStyle(box),r=el.getBoundingClientRect(),b=box.getBoundingClientRect(),pad=8;
+    if(box.scrollHeight>box.clientHeight+1&&(/auto|scroll/.test(style.overflowY)||box===modal)){
+      if(r.bottom>b.bottom-pad)box.scrollTop+=r.bottom-b.bottom+pad;
+      else if(r.top<b.top+pad)box.scrollTop-=b.top+pad-r.top;
+    }
+    if(box.scrollWidth>box.clientWidth+1&&/auto|scroll/.test(style.overflowX)){
+      if(r.right>b.right-pad)box.scrollLeft+=r.right-b.right+pad;
+      else if(r.left<b.left+pad)box.scrollLeft-=b.left+pad-r.left;
+    }
+    if(box===modal)break;
+  }
+  return true;
+}
+function tvfixScrollSurface(){return document.querySelector('.rc5-keyboard')||(tvfixModalOpen()?document.getElementById('modal'):null)}
+function tvfixScrollTarget(surface,target,delta,axis){
+  // Preserve native scroll inside a textarea or horizontal history strip if it can still scroll.
+  const prop=axis==='x'?'scrollLeft':'scrollTop',size=axis==='x'?'scrollWidth':'scrollHeight',client=axis==='x'?'clientWidth':'clientHeight',overflow=axis==='x'?'overflowX':'overflowY';
+  for(let el=target?.nodeType===1?target:target?.parentElement;el&&surface.contains(el);el=el.parentElement){
+    if(el===surface)break;
+    const max=el[size]-el[client];if(/auto|scroll/.test(getComputedStyle(el)[overflow])&&max>1&&(delta<0?el[prop]>0:el[prop]<max-1))return el;
+  }
+  return surface;
+}
+function tvfixWheel(event){
+  const surface=tvfixScrollSurface();if(!surface||event.ctrlKey||!event.cancelable)return;
+  const scale=event.deltaMode===1?24:event.deltaMode===2?surface.clientHeight:1;
+  const axis=Math.abs(event.deltaX)>Math.abs(event.deltaY)?'x':'y',delta=(axis==='x'?event.deltaX:event.deltaY)*scale;
+  if(!delta)return;
+  event.preventDefault();const el=tvfixScrollTarget(surface,event.target,delta,axis);if(axis==='x')el.scrollLeft+=delta;else el.scrollTop+=delta;
+}
+function tvfixTouchGuard(event){const surface=tvfixScrollSurface();if(surface&&!surface.contains(event.target)&&event.cancelable)event.preventDefault()}
+function tvfixModalKeys(event){
+  if(!tvfixModalOpen()||event.defaultPrevented)return false;
+  const modal=document.getElementById('modal'),active=document.activeElement,inside=modal.contains(active);
+  const editable=inside&&isTvEditable(active),key=event.key;
+  if(key==='Tab'){
+    const list=tvFocusableElements(modal);if(!list.length){event.preventDefault();return true}
+    if(!inside||(!event.shiftKey&&active===list[list.length-1])||(event.shiftKey&&active===list[0])){event.preventDefault();event.stopImmediatePropagation();focusTvElement(event.shiftKey?list[list.length-1]:list[0]);return true}
+  }
+  // Page scrolling is directed to the dialog even if the TV cursor did not focus it.
+  if(!editable&&['PageDown','PageUp','Home','End'].includes(key)){
+    event.preventDefault();event.stopImmediatePropagation();modal.scrollTop=key==='Home'?0:key==='End'?modal.scrollHeight:modal.scrollTop+(key==='PageDown'?1:-1)*Math.max(80,modal.clientHeight*.8);return true;
+  }
+  if(!inside&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '].includes(key)){
+    event.preventDefault();event.stopImmediatePropagation();focusTvElement(initialModalFocus());return true;
+  }
+  // Android and TV Back codes not already handled by the keyboard overlay.
+  if(rc7BackKey(event)&&(!editable||!['Backspace','Escape'].includes(key))){
+    event.preventDefault();event.stopImmediatePropagation();if(modalDismissible){const back=document.getElementById('modalBack');if(isTvFocusable(back))back.click();else closeModal()}return true;
+  }
+  return false;
+}
+document.addEventListener('wheel',tvfixWheel,{capture:true,passive:false});
+document.addEventListener('touchmove',tvfixTouchGuard,{capture:true,passive:false});
+// Some route handlers hide the backdrop directly; keep the root lock in sync.
+new MutationObserver(()=>tvfixSetModalLock(tvfixModalOpen())).observe(document.getElementById('modalBg'),{attributes:true,attributeFilter:['class']});
+tvfixSetModalLock(tvfixModalOpen());
+
 function updateStagingNetworkStatus(){
   const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
   if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
@@ -3977,7 +4049,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta17-staging-history1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta17-staging-history1-tvfix1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
