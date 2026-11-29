@@ -1,7 +1,7 @@
 const CACHE = 'staging-watchlist-beta15-rc2';
 const CACHE_PREFIX = 'staging-watchlist-beta15-';
-const BUILD_MARKER = 'beta15-staging-rc2';
-const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta15-staging-rc2["'])[^>]*>/i;
+const BUILD_MARKER = 'beta15-staging-rc3';
+const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta15-staging-rc3["'])[^>]*>/i;
 const ROOT_URL = new URL('./', self.location.href).href;
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_PATH = new URL(ROOT_URL).pathname;
@@ -68,7 +68,14 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' && url.origin === self.location.origin && url.pathname.startsWith(ROOT_PATH)) {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request, {cache: 'no-store'});
+        const cachedShell = await (await caches.open(CACHE)).match(INDEX_URL);
+        if (cachedShell && self.navigator.onLine === false) return cachedShell;
+        const controller = new AbortController();
+        const timer = setTimeout(()=>controller.abort(),3500);
+        let response;
+        try { response = await fetch(request,{cache:'no-store',signal:controller.signal}); }
+        finally { clearTimeout(timer); }
+        if (!response.ok && cachedShell) return cachedShell;
         const isCanonical = url.pathname === ROOT_PATH || url.pathname === INDEX_PATH;
         if (response.ok && isCanonical && await responseHasCurrentBuild(response)) {
           const cache = await caches.open(CACHE);

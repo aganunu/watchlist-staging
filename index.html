@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc2">
+<meta name="watchlist-build" content="beta15-staging-rc3">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -651,7 +651,7 @@ function handleCloudStorageEvent(event){
   setCloudConflict({kind:'tab',base,local:current,cloud:external,baseRevision:meta.baseRevision,cloudRevision:meta.revision,conflicts:resolved.conflicts},{open:false})
 }
 function startCloudAutoSync(){
-  if(!cloudAutoSyncInitialized){cloudAutoSyncInitialized=true;window.addEventListener('storage',handleCloudStorageEvent);window.addEventListener('online',()=>{if(autoSyncAllowed())scheduleCloudSync('online',{immediate:true})});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&autoSyncAllowed())scheduleCloudSync('visible',{immediate:true})})}
+  if(!cloudAutoSyncInitialized){cloudAutoSyncInitialized=true;window.addEventListener('storage',handleCloudStorageEvent);window.addEventListener('offline',()=>{stopCloudAutoSync();cloudUiStatus='Нет сети · изменения сохранены локально';renderSyncCard()});window.addEventListener('online',()=>{startCloudPolling();if(autoSyncAllowed())scheduleCloudSync('online',{immediate:true});renderSyncCard()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&autoSyncAllowed())scheduleCloudSync('visible',{immediate:true})})}
   startCloudPolling();if(autoSyncAllowed())scheduleCloudSync('startup',{immediate:true})
 }
 async function supabaseJSON(path,{method='GET',body=null,token='',signal=null}={}){
@@ -3683,9 +3683,9 @@ $$('[data-type]').forEach(b=>b.onclick=()=>{$$('[data-type]').forEach(x=>x.class
 $$('[data-state]').forEach(b=>b.onclick=()=>{const was=b.classList.contains('active');$$('[data-state]').forEach(x=>x.classList.remove('active'));stateFilter=was?'all':b.dataset.state;if(!was)b.classList.add('active');applyFilters()});
 $$('[data-search-type]').forEach(b=>b.onclick=()=>{$$('[data-search-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');searchType=b.dataset.searchType;renderSearch()});
 $$('[data-state-go]').forEach(b=>b.addEventListener('click',()=>{stateFilter=b.dataset.stateGo||'all';showView('list');$$('[data-state]').forEach(x=>x.classList.toggle('active',x.dataset.state===stateFilter));applyFilters()}));
-;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE=await fetchBase();rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
+;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE={"movies":[{"title":"Demo Movie","year":2024,"type":"M","rating":8.1,"desc":"Synthetic test card","genres":["Drama"]}],"series":[{"title":"Demo Series","year":2023,"type":"S","rating":8.3,"desc":"Synthetic test card","genres":["Drama"]}]};rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc2',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error)),{once:true});
+  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc3',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
