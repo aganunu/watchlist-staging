@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc4">
+<meta name="watchlist-build" content="beta15-staging-rc5">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -180,10 +180,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .player-opening{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;background:#050607;color:var(--muted);pointer-events:none}
 .player-next-prompt{bottom:8%;max-height:92%;overflow:auto}
 @media(max-width:720px){.player-header:has(.player-episode-actions:not(.hidden)) .player-episode-actions{flex-wrap:nowrap;overflow:auto;padding:4px}.player-episode-actions button{white-space:nowrap}}
+
+:root{color-scheme:dark;scrollbar-color:#58616b var(--panel)}
+#stagingBanner{background:#78350f;color:white;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));text-align:center;font:14px system-ui}
+.modal-bg{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.modal{scrollbar-color:#58616b var(--panel);max-height:min(88vh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px))}.modal::-webkit-scrollbar{width:9px}.modal::-webkit-scrollbar-track{background:var(--panel)}.modal::-webkit-scrollbar-thumb{background:#58616b;border-radius:6px;border:2px solid var(--panel)}
+:root[data-rc5-theme="warm"]{--bg:#18120f;--panel:#241b16;--panel2:#30241d;--line:#574234;--text:#fff3e4;--muted:#c5ae99;--gold:#e5a84c;--gold2:#ffd18b}
+:root[data-rc5-theme="warm"] .modal,:root[data-rc5-theme="warm"] .random{background:var(--panel)}:root[data-rc5-theme="warm"] .modal input,:root[data-rc5-theme="warm"] .modal select{background:var(--bg)}
+.search-wrap,.tmdb-search-form,.manual-search-box{grid-template-columns:minmax(0,1fr) auto auto}@media(max-width:720px){.tmdb-search-form,.manual-search-box{grid-template-columns:minmax(0,1fr) auto}.tmdb-search-form button[type=submit],.manual-search-box #manualSearchBtn{grid-column:1/-1}}.rc5-keyboard-open{min-width:40px;padding:8px;color:var(--gold2)}
+.rc5-keyboard{position:fixed;z-index:10000;inset:auto max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));margin:auto;max-width:1000px;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 0 0 100vmax #0009;max-height:85vh;overflow:auto}.rc5-preview{padding:10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere;min-height:44px}.rc5-keyrow{display:flex;gap:5px;margin:6px 0}.rc5-keyrow button{flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:4px;font-size:clamp(11px,2vw,20px)}.rc5-keyrow button:focus{outline:3px solid var(--gold2);background:var(--bg)}
 </style>
 
 </head>
-<body><aside style="background:#78350f;color:white;padding:8px;text-align:center;font:14px system-ui">STAGING RC4 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING RC5 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -1283,7 +1291,7 @@ function handleTvBack(event){
   if(currentView==='detail'){event.preventDefault();event.stopPropagation();backFromDetailPage()}
 }
 document.addEventListener('pointerdown',()=>{tvKeyboardMode=false},{capture:true,passive:true});
-document.addEventListener('keydown',event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
+document.addEventListener('keydown',event=>{if(rc5KeyboardEvent(event))return;if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
 
 function openSubModal(title, bodyHtml, backFn){
   openModal(`<div class="modal-nav"><button class="modal-back" id="modalBack">← Назад</button></div><h2>${title}</h2>${bodyHtml}`);
@@ -2538,10 +2546,10 @@ function backupCounts(s){
   s=isPlainObject(s)?s:{};
   return {items:(BASE.movies||[]).length+(BASE.series||[]).length+(Array.isArray(s.addedItems)?s.addedItems.length:0),added:Array.isArray(s.addedItems)?s.addedItems.length:0,tmdb:Object.keys(isPlainObject(s.tmdbMeta)?s.tmdbMeta:{}).length,watched:Array.isArray(s.watched)?s.watched.length:0,pins:Array.isArray(s.pins)?s.pins.length:0,queue:isPlainObject(s.manualReviewQueue)&&Array.isArray(s.manualReviewQueue.ids)?s.manualReviewQueue.ids.length:0};
 }
-function makeFullBackup(includeToken=true){
+function makeFullBackup(includeToken=false){
   const counts=backupCounts(state),token=localStorage.getItem(TOKEN_KEY);
   const backup={format:BACKUP_FORMAT,formatVersion:BACKUP_VERSION,appVersion:'Beta 15',exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,summary:counts,state:cloneJSON(state)};
-  if(includeToken&&token)backup.tmdbToken=token;
+  if(includeToken===true&&token)backup.tmdbToken=token;
   return backup;
 }
 function safeFileDate(){return new Date().toISOString().replace(/[:.]/g,'-')}
@@ -2685,7 +2693,7 @@ function undoLastImport(){
 function openDataPanel(options={}){
   markProfileRouteSection('data',{route:options.route!==false});
   const hasUndo=!!localStorage.getItem(IMPORT_UNDO_KEY);
-  openModal(`<h2>💾 Данные и резервная копия</h2><p style="color:var(--muted)">Полная переносимая копия всех пользовательских данных из ${STORAGE_KEY}.</p><div class="result"><div>🎬</div><div><b>${items.length}</b><br><small>позиций в библиотеке</small></div></div><div class="result"><div>✨</div><div><b>${Object.keys(state.tmdbMeta||{}).length}</b><br><small>карточек TMDB в локальном кэше</small></div></div><label class="identity-note warn" style="display:flex;gap:10px;align-items:flex-start"><input id="backupIncludeToken" type="checkbox" checked style="width:auto;margin:2px 0 0"><span><b>Включить TMDB Token в резервную копию</b><br>Файл будет содержать приватный токен. Не публикуйте и не передавайте его посторонним.</span></label><div class="batch-actions"><button class="small-btn gold" id="exportFullBackup">Экспорт полной копии JSON</button><button class="small-btn" id="chooseBackupFile">Импорт JSON</button>${hasUndo?'<button class="small-btn danger" id="undoLastImport">↶ Отменить последний импорт</button>':''}</div><input id="backupFileInput" type="file" accept="application/json,.json" class="hidden">`);
+  openModal(`<h2>💾 Данные и резервная копия</h2><p style="color:var(--muted)">Полная переносимая копия всех пользовательских данных из ${STORAGE_KEY}.</p><div class="result"><div>🎬</div><div><b>${items.length}</b><br><small>позиций в библиотеке</small></div></div><div class="result"><div>✨</div><div><b>${Object.keys(state.tmdbMeta||{}).length}</b><br><small>карточек TMDB в локальном кэше</small></div></div><label class="identity-note warn" style="display:flex;gap:10px;align-items:flex-start"><input id="backupIncludeToken" type="checkbox" style="width:auto;margin:2px 0 0"><span><b>Включить TMDB Token в резервную копию</b><br>Файл будет содержать приватный токен. Не публикуйте и не передавайте его посторонним.</span></label><div class="batch-actions"><button class="small-btn gold" id="exportFullBackup">Экспорт полной копии JSON</button><button class="small-btn" id="chooseBackupFile">Импорт JSON</button>${hasUndo?'<button class="small-btn danger" id="undoLastImport">↶ Отменить последний импорт</button>':''}</div><input id="backupFileInput" type="file" accept="application/json,.json" class="hidden">`);
   $('#exportFullBackup').onclick=()=>{const include=$('#backupIncludeToken').checked;if(include&&!confirm('Файл будет содержать приватный TMDB Token. Сохранить полную копию и не публиковать её?'))return;downloadJSON(makeFullBackup(include),`watchlist-beta15-${safeFileDate()}.json`)};
   $('#chooseBackupFile').onclick=()=>$('#backupFileInput').click();
   $('#backupFileInput').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>100*1024*1024){alert('Файл слишком большой: максимум 100 МБ.');return}try{showImportPreview(validateBackup(await readJSONFile(file)))}catch(err){alert('Импорт невозможен: '+(err.message||String(err)))}};
@@ -3116,7 +3124,7 @@ function openCacheManager(){
 function openTechPanel(options={}){
   markProfileRouteSection('settings',{route:options.route!==false});
   const hasToken=!!localStorage.getItem(TOKEN_KEY);
-  openModal(`<h2>⚙️ Настройки и TMDB</h2>
+  openModal(`<h2>⚙️ Настройки и TMDB</h2><label>Оформление <select id="rc5Theme"><option value="dark">Тёмное</option><option value="warm">Тёплое</option></select></label>
     <div class="setting-row">
       <div style="font-size:26px">🔑</div>
       <div><b>TMDB Token</b><small>${hasToken?'Сохранён на этом устройстве':'Не найден'}</small></div>
@@ -3129,6 +3137,7 @@ function openTechPanel(options={}){
     </div>
     <div style="margin-top:14px"><button class="small-btn gold" id="safeRepairTech">🛡️ Безопасное обновление</button></div>
     <p style="color:var(--muted)">Технические параметры спрятаны сюда, чтобы не перегружать основной интерфейс.</p>`);
+  $('#rc5Theme').value=rc5Theme();$('#rc5Theme').onchange=e=>rc5ApplyTheme(e.target.value,true);
   $('#tmdbTokenManage').onclick=openTokenManager;
   $('#tmdbCacheManage').onclick=openCacheManager;
   $('#safeRepairTech').onclick=openSafeRepairPanel;
@@ -3704,6 +3713,54 @@ $$('[data-state]').forEach(b=>b.onclick=()=>{const was=b.classList.contains('act
 $$('[data-search-type]').forEach(b=>b.onclick=()=>{$$('[data-search-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');searchType=b.dataset.searchType;renderSearch()});
 $$('[data-state-go]').forEach(b=>b.addEventListener('click',()=>{stateFilter=b.dataset.stateGo||'all';showView('list');$$('[data-state]').forEach(x=>x.classList.toggle('active',x.dataset.state===stateFilter));applyFilters()}));
 ;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE={"movies":[{"title":"Demo Movie","year":2024,"type":"M","rating":8.1,"desc":"Synthetic test card","genres":["Drama"]}],"series":[{"title":"Demo Series","year":2023,"type":"S","rating":8.3,"desc":"Synthetic test card","genres":["Drama"]}]};rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
+// RC5: explicit on-screen search keyboard; no user-agent guesses or password capture.
+const RC5_SEARCH_IDS=new Set(['homeSearch','listSearch','search','manualQuery','tmdbQ','tonightSearch']);
+const RC5_KEYS={ru:['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'],en:['qwertyuiop','asdfghjkl','zxcvbnm'],num:['1234567890','-_.:,!?/','@#&()+']};
+let rc5Keyboard=null;
+function rc5EditText(value,start,end,key){
+  if(key==='clear')return {value:'',caret:0};
+  if(key==='delete'){if(start===end&&start>0)start-=Array.from(value.slice(0,start)).pop().length;return {value:value.slice(0,start)+value.slice(end),caret:start}}
+  return {value:value.slice(0,start)+key+value.slice(end),caret:start+key.length};
+}
+function rc5CloseKeyboard(commit=false){
+  const k=rc5Keyboard;if(!k)return;rc5Keyboard=null;k.panel.remove();
+  if(!k.input.isConnected)return;
+  if(commit){k.input.value=k.value;k.input.dispatchEvent(new Event('input',{bubbles:true}));
+    if(k.input.id==='search')runGlobalSearch();
+    else if(k.input.id==='tmdbQ')k.input.form?.requestSubmit();
+    else if(k.input.id==='manualQuery')$('#manualSearchBtn')?.click();}
+  const target=k.input.id==='homeSearch'&&commit?$('#listSearch'):k.input;
+  if(target?.getClientRects().length)(k.trigger?.isConnected&&k.trigger.getClientRects().length?k.trigger:target).focus({preventScroll:true});
+}
+function rc5OpenKeyboard(input,trigger){
+  if(!input||!RC5_SEARCH_IDS.has(input.id)||input.disabled||input.readOnly)return;
+  if(rc5Keyboard)rc5CloseKeyboard();
+  const panel=document.createElement('div');panel.className='rc5-keyboard';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Экранная клавиатура');
+  const k=rc5Keyboard={panel,input,trigger,value:input.value,caret:input.value.length,lang:'ru',shift:false};
+  const preview=document.createElement('div');preview.className='rc5-preview';preview.setAttribute('aria-live','polite');
+  const rows=document.createElement('div');panel.append(preview,rows);document.body.append(panel);
+  function update(){preview.textContent=k.value.slice(0,k.caret)+'▏'+k.value.slice(k.caret)}
+  function draw(focusIndex=0){rows.replaceChildren();const groups=[['RU','EN','123','⇧'],...RC5_KEYS[k.lang].map(r=>Array.from(k.shift?r.toUpperCase():r)),['←','→','Пробел','⌫','Очистить','Готово','Отмена']];
+    for(const group of groups){const row=document.createElement('div');row.className='rc5-keyrow';for(const label of group){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const index=[...rows.querySelectorAll('button')].indexOf(b);if(['RU','EN','123'].includes(label)){k.lang={RU:'ru',EN:'en','123':'num'}[label];draw(index);return}if(label==='⇧'){k.shift=!k.shift;draw(index);return}if(label==='Готово'){rc5CloseKeyboard(true);return}if(label==='Отмена'){rc5CloseKeyboard();return}if(label==='←'||label==='→'){k.caret=Math.max(0,Math.min(k.value.length,k.caret+(label==='←'?-1:1)))}else{const edit=rc5EditText(k.value,k.caret,k.caret,label==='⌫'?'delete':label==='Очистить'?'clear':label==='Пробел'?' ':label);k.value=edit.value;k.caret=edit.caret}update()};row.append(b)}rows.append(row)}update();const buttons=rows.querySelectorAll('button');buttons[Math.min(focusIndex,buttons.length-1)]?.focus();}
+  draw();
+}
+function rc5KeyboardEvent(event){
+  const k=rc5Keyboard;if(!k)return false;
+  if(!k.input.isConnected){rc5CloseKeyboard();return false}
+  if(['Escape','BrowserBack','GoBack','Backspace'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();rc5CloseKeyboard();return true}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();const buttons=[...k.panel.querySelectorAll('button')],active=document.activeElement;const next=event.key==='Tab'?buttons[(buttons.indexOf(active)+(event.shiftKey?-1:1)+buttons.length)%buttons.length]:tvDirectionalCandidate(active?.closest('.rc5-keyboard')?active:buttons[0],event.key.slice(5).toLowerCase(),buttons);(next||buttons[0])?.focus();return true}
+  if((event.key==='Enter'||event.key===' ')&&!k.panel.contains(document.activeElement)){event.preventDefault();event.stopImmediatePropagation();k.panel.querySelector('button')?.focus();return true}
+  return false;
+}
+function rc5InstallKeyboardButtons(){
+  for(const id of RC5_SEARCH_IDS){const input=document.getElementById(id);if(!input||input.dataset.rc5Keyboard)continue;input.dataset.rc5Keyboard='true';const b=document.createElement('button');b.type='button';b.className='small-btn rc5-keyboard-open';b.textContent='⌨';b.setAttribute('aria-label','Открыть экранную клавиатуру');b.title='Экранная клавиатура';b.onclick=()=>rc5OpenKeyboard(input,b);input.after(b);}
+}
+
+const RC5_THEME_KEY='watchlist_staging_theme';
+function rc5Theme(){try{return localStorage.getItem(RC5_THEME_KEY)==='warm'?'warm':'dark'}catch(_){return 'dark'}}
+function rc5ApplyTheme(value,save=false){const theme=value==='warm'?'warm':'dark';document.documentElement.dataset.rc5Theme=theme;if(save)try{localStorage.setItem(RC5_THEME_KEY,theme)}catch(_){} }
+rc5ApplyTheme(rc5Theme());rc5InstallKeyboardButtons();
+new MutationObserver(()=>{if(rc5Keyboard&&!rc5Keyboard.input.isConnected)rc5CloseKeyboard();rc5InstallKeyboardButtons()}).observe(document.body,{childList:true,subtree:true});
 function updateStagingNetworkStatus(){
   const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
   if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
@@ -3711,7 +3768,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc4',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc5',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
