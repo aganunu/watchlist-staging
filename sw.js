@@ -1,7 +1,7 @@
-const CACHE = 'staging-watchlist-beta15-b20-experience1';
+const CACHE = 'staging-watchlist-beta15-beta20-staging-integration-1';
 const CACHE_PREFIX = 'staging-watchlist-beta15-';
-const BUILD_MARKER = 'beta20-staging-experience1';
-const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta20-staging-experience1["'])[^>]*>/i;
+const BUILD_MARKER = 'beta20-staging-integration-1';
+const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta20-staging-integration-1["'])[^>]*>/i;
 const ROOT_URL = new URL('./', self.location.href).href;
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_PATH = new URL(ROOT_URL).pathname;
@@ -9,7 +9,6 @@ const INDEX_PATH = new URL(INDEX_URL).pathname;
 const CORE_URLS = [
   INDEX_URL,
   new URL('./staging-base.js', self.location.href).href,
-  new URL('./qrcode-generator-1.4.4.js', self.location.href).href,
   new URL('./manifest.webmanifest', self.location.href).href,
   new URL('./icon-180.png', self.location.href).href,
   new URL('./icon-512.png', self.location.href).href,
@@ -65,21 +64,12 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (request.mode === 'navigate' && url.origin === self.location.origin && (url.pathname === ROOT_PATH || url.pathname === INDEX_PATH)) {
+  if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       try {
-        const cachedShell = await (await caches.open(CACHE)).match(INDEX_URL);
-        if (cachedShell && self.navigator.onLine === false) return cachedShell;
-        const controller = new AbortController();
-        const timer = setTimeout(()=>controller.abort(),3500);
-        let response;
-        try { response = await fetch(request,{cache:'no-store',signal:controller.signal}); }
-        finally { clearTimeout(timer); }
-        if (!response.ok && cachedShell) return cachedShell;
+        const response = await fetch(request, {cache: 'no-store'});
         const isCanonical = url.pathname === ROOT_PATH || url.pathname === INDEX_PATH;
-        const matchingBuild = response.ok && isCanonical && await responseHasCurrentBuild(response);
-        if (response.ok && isCanonical && !matchingBuild && cachedShell) return cachedShell;
-        if (matchingBuild) {
+        if (response.ok && isCanonical && await responseHasCurrentBuild(response)) {
           const cache = await caches.open(CACHE);
           await cache.put(INDEX_URL, response.clone());
         }
@@ -109,7 +99,6 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     try {
       const response = await fetch(request, {cache: 'no-store'});
-      if (!response.ok) { const cached = await (await caches.open(CACHE)).match(request); if (cached) return cached; }
       if (response.ok) {
         const cache = await caches.open(CACHE);
         await cache.put(request, response.clone());

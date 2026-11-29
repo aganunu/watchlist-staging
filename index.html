@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<meta name="watchlist-source-ref" content="1ea6a049c9559d2982cbe3b22dc2cd4f358e32aa">
+<meta name="watchlist-source-ref" content="c1b43878105144f5b564a8fc6acfa71ec744004f">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta20-staging-experience1">
-<title>Watchlist STAGING - Beta 15</title>
+<meta name="watchlist-build" content="beta20-staging-integration-1">
+<title>Кино-менеджер v6 Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vidstack@1.15.6/player/styles/base.css">
@@ -182,7 +182,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 @media(max-width:720px){.player-header:has(.player-episode-actions:not(.hidden)) .player-episode-actions{flex-wrap:nowrap;overflow:auto;padding:4px}.player-episode-actions button{white-space:nowrap}}
 
 :root{color-scheme:dark;scrollbar-color:#58616b var(--panel)}
-#stagingBanner{background:#78350f;color:white;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));text-align:center;font:14px system-ui}
 .modal-bg{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.modal{scrollbar-color:#58616b var(--panel);max-height:min(88vh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px))}.modal::-webkit-scrollbar{width:9px}.modal::-webkit-scrollbar-track{background:var(--panel)}.modal::-webkit-scrollbar-thumb{background:#58616b;border-radius:6px;border:2px solid var(--panel)}
 :root[data-rc5-theme="warm"]{--bg:#18120f;--panel:#241b16;--panel2:#30241d;--line:#574234;--text:#fff3e4;--muted:#c5ae99;--gold:#e5a84c;--gold2:#ffd18b}
 :root[data-rc5-theme="warm"] .modal,:root[data-rc5-theme="warm"] .random{background:var(--panel)}:root[data-rc5-theme="warm"] .modal input,:root[data-rc5-theme="warm"] .modal select{background:var(--bg)}
@@ -218,7 +217,7 @@ html.tvfix-modal-lock #modalBg{overscroll-behavior:none}
 /* Full page freeze: fixed body cannot be scrolled by TV cursor/browser chrome. */
 html.tvx-frozen{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important;scroll-behavior:auto!important}
 html.tvx-frozen body{position:fixed!important;top:var(--tvx-page-y,0px)!important;left:var(--tvx-page-x,0px)!important;width:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
-html.tvx-frozen body>main,html.tvx-frozen body>.desktop-side,html.tvx-frozen body>.nav,html.tvx-frozen body>#stagingBanner{pointer-events:none!important}
+html.tvx-frozen body>main,html.tvx-frozen body>.desktop-side,html.tvx-frozen body>.nav{pointer-events:none!important}
 #modalBg{position:fixed!important;inset:0!important;overflow:hidden!important}
 #modal{overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin}
 #modal .tvx-scroll-tools{position:sticky;top:0;z-index:4;display:flex;justify-content:center;gap:8px;background:var(--panel);padding:4px;border-radius:8px;margin-bottom:8px}
@@ -248,7 +247,8 @@ html.tvx-frozen body>main,html.tvx-frozen body>.desktop-side,html.tvx-frozen bod
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING BETA 20 E1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body>
+<aside style="padding:8px 12px;background:#78350f;color:white">Тестовая сборка Watchlist · используйте только тестовые данные</aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -371,6 +371,7 @@ html.tvx-frozen body>main,html.tvx-frozen body>.desktop-side,html.tvx-frozen bod
 
 <div class="modal-bg hidden" id="modalBg"><div class="modal" id="modal"></div></div>
 <script>
+if(location.href.startsWith("https://aganunu.github.io/")&&!location.pathname.startsWith("/watchlist-staging/"))throw new Error("Staging page served outside its assigned path");
 const BASE_URLS=[new URL('./staging-base.js',location.href).href];
 const STORAGE_KEY='watchlist_staging_v3',TOKEN_KEY='watchlist_staging_tmdb_key',IMPORT_UNDO_KEY='watchlist_staging_v3_import_undo';
 const SUPABASE_URL='https://wrzzovcutvugibduwwjm.supabase.co',SUPABASE_KEY='sb_publishable_l4dgPiL2rB8_atqIH6fsHg_JFmNZOC3';
@@ -1889,7 +1890,6 @@ function homeEnginePairingUrl(input){
 const HOME_INVITE_PREFIX='#home-pair/';
 const HOME_SEND_PREFIX='#home-send/';
 const HOME_INVITE_PATH='/rest/v1/watchlist_home_invites';
-const STAGING_TEST_CATALOGUE_URL='https://aganunu.github.io/watchlist-staging/test-catalogue.json';
 const HOME_INVITE_CODE=/^[A-Za-z0-9_-]{43}$/;
 class HomeInviteError extends Error{}
 let homeInviteQrLoad=null;
@@ -1960,7 +1960,6 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     <p id="homeInviteStatus" role="status" aria-live="polite"></p>
     <div class="home-invite-actions" id="homeInvitePhone" ${sendOnPhone?'':'hidden'}>
       <label>HTTPS-адрес доверенного каталога <input type="url" id="homeInvitePhoneUrl" autocomplete="off" spellcheck="false"></label>
-      <button type="button" class="small-btn" id="stagingPhoneFixture">Подставить тестовый HTTPS-каталог</button>
       <button type="button" class="small-btn gold" id="homeInvitePhoneApprove">Разрешить передачу каталога</button>
     </div>
     <div class="home-invite-actions" id="homeInviteStandard" ${sendOnPhone?'hidden':''}>
@@ -1968,7 +1967,6 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     <button type="button" class="small-btn" id="homeInviteTvCancel" hidden>Отменить запрос</button>
     <button type="button" class="small-btn gold" id="homeInviteTvAccept" hidden>Подключить полученный каталог</button>
     <button type="button" class="small-btn" id="homeInviteList">Проверить ожидающие подключения</button>
-    <button type="button" class="small-btn" id="stagingConnectFixture">Подключить тестовый каталог (заменяет текущий)</button>
     <button type="button" class="small-btn" id="homeInviteCreate" aria-describedby="homeInviteCreateHint">Разрешить передачу каталога на 5 минут</button><p id="homeInviteCreateHint" style="font-size:.9em;color:var(--muted)" aria-live="polite"></p>
     <div id="homeInviteQr" style="max-width:100%;overflow:hidden"></div>
     <label id="homeInviteShare" hidden>Одноразовый код <input id="homeInviteCode" readonly autocomplete="off"></label>
@@ -1982,7 +1980,6 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   const list=$('#homeInviteList'),create=$('#homeInviteCreate'),revoke=$('#homeInviteRevoke'),accept=$('#homeInviteAccept'),disconnect=$('#homeInviteDisconnect');
   const tv=$('#homeInviteTv'),tvCancel=$('#homeInviteTvCancel'),tvAccept=$('#homeInviteTvAccept');
   const phoneApprove=$('#homeInvitePhoneApprove'),phoneUrl=$('#homeInvitePhoneUrl');
-  const stagingFixture=$('#stagingConnectFixture'),stagingPhoneFixture=$('#stagingPhoneFixture');
   const modalBack=$('#modalBack');
   const controls=()=>[...form.querySelectorAll('button,input')].filter(control=>!control.disabled&&!control.closest('[hidden]')&&control.getClientRects().length);
   modalBack.onkeydown=event=>{if(event.key==='ArrowDown'){event.preventDefault();controls()[0]?.focus()}};
@@ -2002,7 +1999,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   const render=()=>{
     const enabled=sameAccount()&&!!globalThis.crypto?.subtle;
     const networkReady=enabled&&navigator.onLine!==false;
-    list.disabled=revoke.disabled=accept.disabled=tv.disabled=stagingFixture.disabled=!networkReady||!!controller||!!tvRequest;
+    list.disabled=revoke.disabled=accept.disabled=tv.disabled=!networkReady||!!controller||!!tvRequest;
     create.disabled=!networkReady||!!controller||!!tvRequest||!homeEnginePairedUrl;
     const hint=$('#homeInviteCreateHint');
     const explanation=!sameAccount()?'Войдите в аккаунт и снова откройте подключение устройства.':
@@ -2010,11 +2007,11 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
       navigator.onLine===false?'Нет интернета. Передача каталога недоступна офлайн.':
       controller?'Выполняется запрос. Дождитесь результата.':
       tvRequest?'Сначала завершите или отмените текущий запрос QR.':
-      !homeEnginePairedUrl?'Подключите домашний каталог по HTTPS в окне выбора источника. Для проверки используйте тестовый каталог выше. Импорт JSON-файла без HTTPS-адреса не подходит для передачи.':
+      !homeEnginePairedUrl?'Подключите домашний каталог по HTTPS в окне выбора источника. Импорт JSON-файла без HTTPS-адреса не подходит для передачи.':
       'Каталог подключён. Можно создать одноразовый код на 5 минут.';
     if(hint.textContent!==explanation)hint.textContent=explanation;
     create.title=explanation;
-    phoneApprove.disabled=stagingPhoneFixture.disabled=!networkReady||!!controller||!phoneCode;
+    phoneApprove.disabled=!networkReady||!!controller||!phoneCode;
     tvCancel.hidden=!tvRequest;tvCancel.disabled=!enabled;
     tvAccept.hidden=!tvRequest?.ready;tvAccept.disabled=!networkReady||!!controller;
     disconnect.disabled=!!controller||!homeEnginePairedAccount;
@@ -2052,14 +2049,6 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
         error instanceof HomeInviteError?error.message:'Не удалось выполнить подключение. Проверьте сеть или подключите каталог вручную.';
     }finally{clearTimeout(timer);controller=null;if(visible())render()}
   };
-  stagingFixture.onclick=()=>run(async(session,signal,current)=>{
-    const url=homeEnginePairingUrl(STAGING_TEST_CATALOGUE_URL);
-    const raw=await fetchHomeEngineCatalogue(url,signal);
-    if(!current())return;
-    importHomeEngineCatalogue(raw);homeEnginePairedAccount=owner;homeEnginePairedUrl=url;
-    status.textContent='Тестовый каталог подключён. Можно создать одноразовый код. В каталоге только искусственный ролик.';
-  });
-  stagingPhoneFixture.onclick=()=>{if(!sameAccount()||!phoneCode)return;phoneUrl.value=STAGING_TEST_CATALOGUE_URL;status.textContent='Тестовый адрес подставлен. Подтвердите передачу вручную.';};
   list.onclick=()=>run(async(session,signal,current)=>{
     const rows=await homeInviteDatabase(session,{filter:'?select=expires_at&order=expires_at.desc&limit=20',signal});
     if(current())status.textContent=rows.length?'Есть ожидающее подключение. Отсканируйте QR или введите одноразовый код.'
@@ -2398,7 +2387,7 @@ function bindHomeEngineChooser(target,backFn){
     }
   };
   $('#homeEngineClear').onclick=()=>{loadRequest++;cancelConnection();homeEngineSources=new Map();homeEnginePairedAccount='';homeEnginePairedUrl='';address.value='';render();file.focus()};
-  open.onclick=()=>{const sourceId=Number(select.value),entry=homeEngineSources.get(sourceId);if(!entry||entry.key!==key){status.textContent='Источник больше недоступен. Обновите каталог.';render();return}const reason=homeEngineAvailability(entry);if(reason){render();status.textContent=reason;return}choosePlaybackPosition(target,{kind:'home-engine',sourceId},backFn)};
+  open.onclick=()=>{const sourceId=Number(select.value),entry=homeEngineSources.get(sourceId);if(!entry||entry.key!==key){render();status.textContent='Источник больше недоступен. Обновите каталог.';return}const reason=homeEngineAvailability(entry);if(reason){render();status.textContent=reason;return}choosePlaybackPosition(target,{kind:'home-engine',sourceId},backFn)};
   render();
 }
 function openPlaybackSourceSetup(target,{backFn=closeModal}={}){
@@ -2773,6 +2762,9 @@ function openDataPanel(options={}){
   openModal(`<h2>💾 Данные и резервная копия</h2><p style="color:var(--muted)">Полная переносимая копия всех пользовательских данных из ${STORAGE_KEY}.</p><div class="result"><div>🎬</div><div><b>${items.length}</b><br><small>позиций в библиотеке</small></div></div><div class="result"><div>✨</div><div><b>${Object.keys(state.tmdbMeta||{}).length}</b><br><small>карточек TMDB в локальном кэше</small></div></div><label class="identity-note warn" style="display:flex;gap:10px;align-items:flex-start"><input id="backupIncludeToken" type="checkbox" style="width:auto;margin:2px 0 0"><span><b>Включить TMDB Token в резервную копию</b><br>Файл будет содержать приватный токен. Не публикуйте и не передавайте его посторонним.</span></label><div class="batch-actions"><button class="small-btn gold" id="exportFullBackup">Экспорт полной копии JSON</button><button class="small-btn" id="chooseBackupFile">Импорт JSON</button>${hasUndo?'<button class="small-btn danger" id="undoLastImport">↶ Отменить последний импорт</button>':''}</div><input id="backupFileInput" type="file" accept="application/json,.json" class="hidden">`);
   $('#exportFullBackup').onclick=()=>{const include=$('#backupIncludeToken').checked;if(include&&!confirm('Файл будет содержать приватный TMDB Token. Сохранить полную копию и не публиковать её?'))return;downloadJSON(makeFullBackup(include),`watchlist-beta15-${safeFileDate()}.json`)};
   $('#chooseBackupFile').onclick=()=>$('#backupFileInput').click();
+  const prefs=document.createElement('button');
+  prefs.type='button';prefs.className='small-btn';prefs.id='openDevicePrefsBackup';prefs.textContent='Копия настроек устройства';
+  prefs.onclick=openDevicePreferencesBackup;$('#chooseBackupFile').after(prefs);
   $('#backupFileInput').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>100*1024*1024){alert('Файл слишком большой: максимум 100 МБ.');return}try{showImportPreview(validateBackup(await readJSONFile(file)))}catch(err){alert('Импорт невозможен: '+(err.message||String(err)))}};
   if($('#undoLastImport'))$('#undoLastImport').onclick=undoLastImport;
 }
@@ -3785,7 +3777,7 @@ $$('[data-type]').forEach(b=>b.onclick=()=>{$$('[data-type]').forEach(x=>x.class
 $$('[data-state]').forEach(b=>b.onclick=()=>{const was=b.classList.contains('active');$$('[data-state]').forEach(x=>x.classList.remove('active'));stateFilter=was?'all':b.dataset.state;if(!was)b.classList.add('active');applyFilters()});
 $$('[data-search-type]').forEach(b=>b.onclick=()=>{$$('[data-search-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');searchType=b.dataset.searchType;renderSearch()});
 $$('[data-state-go]').forEach(b=>b.addEventListener('click',()=>{stateFilter=b.dataset.stateGo||'all';showView('list');$$('[data-state]').forEach(x=>x.classList.toggle('active',x.dataset.state===stateFilter));applyFilters()}));
-;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE={"movies":[{"title":"Demo Movie","year":2024,"type":"M","rating":8.1,"desc":"Synthetic test card","genres":["Drama"]}],"series":[{"title":"Demo Series","year":2023,"type":"S","rating":8.3,"desc":"Synthetic test card","genres":["Drama"]}]};rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
+;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE=await fetchBase();rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
 // RC5: explicit on-screen search keyboard; no user-agent guesses or password capture.
 const RC5_SEARCH_IDS=new Set(['homeSearch','listSearch','search','manualQuery','tmdbQ','tonightSearch','b19CollectionName','b20Note']);
 const RC5_KEYS={ru:['йцукенгшщзхъ','фывапролджэ','ячсмитьбюё'],en:['qwertyuiop','asdfghjkl','zxcvbnm'],num:['1234567890','-_.:,!?/','@#&()+']};
@@ -4042,7 +4034,7 @@ function tvxFreeze(open){
   const root=document.documentElement;
   $('#modal')?.classList.toggle('tvx-shelf-dialog',!!open&&!!$('#tvxShelfPage'));
   if(open&&!tvxLock){
-    const nodes=[...document.body.children].filter(e=>e.matches('main,.desktop-side,.nav,#stagingBanner'));
+    const nodes=[...document.body.children].filter(e=>e.matches('main,.desktop-side,.nav'));
     tvxLock={x:window.scrollX,y:window.scrollY,nodes:nodes.map(e=>[e,e.hasAttribute('inert')])};
     root.style.setProperty('--tvx-page-y',(-tvxLock.y)+'px');root.style.setProperty('--tvx-page-x',(-tvxLock.x)+'px');
     root.classList.add('tvx-frozen');for(const [e] of tvxLock.nodes)e.setAttribute('inert','');
@@ -4220,6 +4212,51 @@ function b18OpenLibraryFilters(){
   draw();
 }
 function b18SetupLibrary(){const b=$('#b18LibraryFilters'),clear=$('#b18ClearFilters');b.onclick=b18OpenLibraryFilters;clear.onclick=()=>{b18LibraryFilter={...B18_FILTER_DEFAULT};applyFilters();focusTvElement(b)};b18FilterBadge()}
+function devicePreferencesBackup(){
+  return {format:'watchlist-device-preferences',version:1,theme:rc5Theme(),keyboard:rc7Mode(),
+    shelves:b16NormalizeShelves(b16ShelfPrefs),presets:b18FilterPresets()};
+}
+function restoreDevicePreferences(raw){
+  if(typeof raw!=='string'||raw.length>32768)throw new Error('Файл настроек слишком большой.');
+  const data=JSON.parse(raw);
+  if(data?.format!=='watchlist-device-preferences'||data.version!==1||!['dark','warm'].includes(data.theme)||
+      !['auto','builtin','native'].includes(data.keyboard)||!isPlainObject(data.shelves)||
+      !Array.isArray(data.shelves.order)||!Array.isArray(data.shelves.hidden)||!Array.isArray(data.presets)||
+      data.presets.length!==3||data.presets.some(item=>item!==null&&!isPlainObject(item))){
+    throw new Error('Неизвестный формат настроек устройства.');
+  }
+  const shelves=b16NormalizeShelves(data.shelves),presets=data.presets.map(item=>item&&b18FilterNormalize(item));
+  const pending=[[RC5_THEME_KEY,data.theme],[RC7_KEYBOARD_KEY,data.keyboard],
+    [B16_SHELF_KEY,JSON.stringify(shelves)],[B18_FILTER_KEY,JSON.stringify(presets)]];
+  const previous=pending.map(([key])=>[key,localStorage.getItem(key)]),written=[];
+  try{
+    for(const [key,value] of pending){localStorage.setItem(key,value);written.push(key)}
+  }catch(_){
+    for(const [key,value] of previous.reverse())if(written.includes(key)){
+      if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+    }
+    throw new Error('Не удалось сохранить настройки устройства.');
+  }
+  b16ShelfPrefs=shelves;rc5ApplyTheme(data.theme);rc5InstallKeyboardButtons();rc7Layout();renderCarousels();
+}
+function openDevicePreferencesBackup(){
+  openSubModal('Копия настроек устройства',`<p>Тема, клавиатура, полки и пресеты фильтров.</p>
+    <button type="button" class="small-btn" id="exportDevicePrefs">Экспорт JSON</button>
+    <label>Импорт JSON<input type="file" id="importDevicePrefs" accept=".json,application/json"></label>
+    <p id="devicePrefsStatus" role="status"></p>`,()=>openDataPanel({route:false}));
+  const status=$('#devicePrefsStatus'),input=$('#importDevicePrefs');
+  $('#exportDevicePrefs').onclick=()=>downloadJSON(devicePreferencesBackup(),'watchlist-device-preferences.json');
+  input.onchange=async()=>{
+    const file=input.files?.[0];input.value='';if(!file)return;
+    try{
+      if(file.size>32768)throw new Error('Файл настроек слишком большой.');
+      const raw=await file.text();
+      if(!status.isConnected||!tvfixModalOpen())return;
+      if(!confirm('Заменить тему, клавиатуру, полки и пресеты на настройки из копии?'))return;
+      restoreDevicePreferences(raw);status.textContent='Настройки устройства восстановлены.';
+    }catch(error){if(status.isConnected)status.textContent='Импорт невозможен: '+error.message}
+  };
+}
 
 // Read-only local diagnostics, no URLs, tokens, account IDs or personal library data.
 function b18OpenDiagnostics(){
@@ -4311,14 +4348,13 @@ function b20Setup(){for(const [id,fn] of [['b20Queue',()=>b20OpenQueue()],['b20R
 
 b20Setup();
 const b20SortOption=document.createElement('option');b20SortOption.value='personal';b20SortOption.textContent='По моей оценке';$('#sort').append(b20SortOption);
-function updateStagingNetworkStatus(){
-  const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
-  if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
+function updateWatchlistNetworkStatus(){
+  const offline=navigator.onLine===false;
   if(offline&&globalSearchState.status==='loading'){clearTimeout(globalSearchState.timer);globalSearchState.request++;globalSearchState.status='error';globalSearchState.error='Глобальный поиск недоступен без интернета. Локальная библиотека работает.';if(currentView==='search')renderSearch()}
 }
-window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
+window.addEventListener('offline',updateWatchlistNetworkStatus);window.addEventListener('online',updateWatchlistNetworkStatus);updateWatchlistNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta20-staging-experience1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=beta20-staging-integration-1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error)),{once:true});
 }
 </script>
 </body>
