@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc6">
+<meta name="watchlist-build" content="beta15-staging-rc7">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -193,10 +193,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .modal-bg.rc6-editing{inset:0;align-items:flex-start;overflow:hidden;padding-top:calc(var(--rc6-top,0px) + max(8px,env(safe-area-inset-top)));padding-bottom:8px}
 .modal-bg.rc6-editing .modal{max-height:calc(var(--rc6-height,44vh) - max(8px,env(safe-area-inset-top)) - 8px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;}
 .modal-bg.rc6-editing input,.modal-bg.rc6-editing textarea{scroll-margin-block:12px}
+/* RC7: keep TV Add window at top before the native IME can cover it. */
+.modal-bg.rc7-tv-search{align-items:flex-start;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.modal-bg.rc7-tv-search:not(.rc6-editing) .modal{max-height:calc(88vh - env(safe-area-inset-top));}
+.modal-bg.rc7-tv-search.rc6-editing{padding-top:calc(var(--rc6-top,0px) + max(8px,env(safe-area-inset-top)))}
+input[data-rc7-search="true"]{cursor:pointer;caret-color:transparent}
+input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offset:-3px}
+
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING RC6 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING RC7 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -1219,7 +1226,7 @@ function openModal(html,options={}){
   const wasHidden=$('#modalBg').classList.contains('hidden');
   if(wasHidden&&isTvFocusable(document.activeElement))tvModalReturnFocus=document.activeElement;
   const tvAutofocus=tvKeyboardMode;
-  modalBackdropPointerId=null;modalDismissible=options.dismissible!==false;$('#modal').innerHTML=`${modalDismissible?'<button class="small-btn close" aria-label="Закрыть" onclick="closeModal()">✕</button>':''}${html}`;$('#modalBg').classList.remove('hidden');
+  modalBackdropPointerId=null;modalDismissible=options.dismissible!==false;$('#modal').innerHTML=`${modalDismissible?'<button class="small-btn close" aria-label="Закрыть" onclick="closeModal()">✕</button>':''}${html}`;$('#modalBg').classList.remove('hidden');rc5InstallKeyboardButtons();rc7Layout();
   if(tvAutofocus)requestAnimationFrame(()=>{if(!$('#modalBg').classList.contains('hidden')&&!$('#modal').contains(document.activeElement))focusTvElement(initialModalFocus())});
 }
 function closeModal(options={}){
@@ -1234,7 +1241,7 @@ function closeModal(options={}){
 window.closeModal=closeModal;$('#modalBg').addEventListener('pointerdown',e=>{modalBackdropPointerId=e.target===$('#modalBg')&&modalDismissible?e.pointerId:null});$('#modalBg').addEventListener('pointerup',e=>{const dismiss=e.target===$('#modalBg')&&modalDismissible&&modalBackdropPointerId===e.pointerId;modalBackdropPointerId=null;if(dismiss)closeModal()});$('#modalBg').addEventListener('pointercancel',()=>{modalBackdropPointerId=null});
 
 const TV_FOCUSABLE='button:not([disabled]),a[href],summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-function isTvEditable(element){return !!element?.matches?.('input,textarea,select,[contenteditable="true"]')||!!element?.isContentEditable}
+function isTvEditable(element){if(rc7Managed(element))return false;return !!element?.matches?.('input,textarea,select,[contenteditable="true"]')||!!element?.isContentEditable}
 function isTvFocusable(element){
   if(!element?.matches?.(TV_FOCUSABLE)||element.closest('[aria-hidden="true"],.hidden')||element.disabled)return false;
   const style=getComputedStyle(element),rect=element.getBoundingClientRect();return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
@@ -1296,7 +1303,7 @@ function handleTvBack(event){
   if(currentView==='detail'){event.preventDefault();event.stopPropagation();backFromDetailPage()}
 }
 document.addEventListener('pointerdown',()=>{tvKeyboardMode=false},{capture:true,passive:true});
-document.addEventListener('keydown',event=>{if(rc5KeyboardEvent(event))return;if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
+document.addEventListener('keydown',event=>{if(rc5KeyboardEvent(event)||rc7ActivateSearch(event))return;if(!['Shift','Control','Alt','Meta'].includes(event.key))tvKeyboardMode=true;handleTvBack(event);handleTvDirection(event)},true);
 
 function openSubModal(title, bodyHtml, backFn){
   openModal(`<div class="modal-nav"><button class="modal-back" id="modalBack">← Назад</button></div><h2>${title}</h2>${bodyHtml}`);
@@ -3129,7 +3136,7 @@ function openCacheManager(){
 function openTechPanel(options={}){
   markProfileRouteSection('settings',{route:options.route!==false});
   const hasToken=!!localStorage.getItem(TOKEN_KEY);
-  openModal(`<h2>⚙️ Настройки и TMDB</h2><label>Оформление <select id="rc5Theme"><option value="dark">Тёмное</option><option value="warm">Тёплое</option></select></label>
+  openModal(`<h2>⚙️ Настройки и TMDB</h2><label>Оформление <select id="rc5Theme"><option value="dark">Тёмное</option><option value="warm">Тёплое</option></select></label><label>Клавиатура поиска <select id="rc7KeyboardMode"><option value="auto">Автоматически (TV — встроенная)</option><option value="builtin">Встроенная Watchlist</option><option value="native">Системная / физическая</option></select></label>
     <div class="setting-row">
       <div style="font-size:26px">🔑</div>
       <div><b>TMDB Token</b><small>${hasToken?'Сохранён на этом устройстве':'Не найден'}</small></div>
@@ -3143,6 +3150,7 @@ function openTechPanel(options={}){
     <div style="margin-top:14px"><button class="small-btn gold" id="safeRepairTech">🛡️ Безопасное обновление</button></div>
     <p style="color:var(--muted)">Технические параметры спрятаны сюда, чтобы не перегружать основной интерфейс.</p>`);
   $('#rc5Theme').value=rc5Theme();$('#rc5Theme').onchange=e=>rc5ApplyTheme(e.target.value,true);
+  $('#rc7KeyboardMode').value=rc7Mode();$('#rc7KeyboardMode').onchange=e=>rc7SetMode(e.target.value);
   $('#tmdbTokenManage').onclick=openTokenManager;
   $('#tmdbCacheManage').onclick=openCacheManager;
   $('#safeRepairTech').onclick=openSafeRepairPanel;
@@ -3238,7 +3246,7 @@ function renderAddSearchModal(restoreScroll=false){
   };
   requestAnimationFrame(()=>{
     $('#modal').scrollTop=restoreScroll?addSearchState.scrollTop:0;
-    if(!restoreScroll)$('#tmdbQ')?.focus();
+    if(!restoreScroll&&!rc7UseBuiltIn())$('#tmdbQ')?.focus();
   });
 }
 function backFromTmdbPreview(source){if(source==='global')closeModal();else renderAddSearchModal(true)}
@@ -3703,7 +3711,7 @@ document.addEventListener('keydown',e=>{
   if(editable||!['Escape','Backspace','BrowserBack','GoBack'].includes(e.key))return;
   e.preventDefault();backFromDetailPage();
 });
-window.addEventListener('popstate',scheduleAppRouteApply);
+window.addEventListener('popstate',rc7OnPopState);
 window.addEventListener('hashchange',scheduleAppRouteApply);
 $('#profileHomePairing').onclick=event=>openHomeEngineAccountPairing({keyboard:event.detail===0});
 $$('#homeStats .stat').forEach(b=>b.addEventListener('click',()=>openListFromStat(b.dataset.statGo)));
@@ -3727,19 +3735,56 @@ function rc5EditText(value,start,end,key){
   if(key==='delete'){if(start===end&&start>0)start-=Array.from(value.slice(0,start)).pop().length;return {value:value.slice(0,start)+value.slice(end),caret:start}}
   return {value:value.slice(0,start)+key+value.slice(end),caret:start+key.length};
 }
-function rc5CloseKeyboard(commit=false){
-  const k=rc5Keyboard;if(!k)return;rc5Keyboard=null;k.panel.remove();
+// RC7: per-device search keyboard policy; no change to authentication inputs.
+const RC7_KEYBOARD_KEY='watchlist_staging_search_keyboard';
+function rc7Mode(){try{const m=localStorage.getItem(RC7_KEYBOARD_KEY);return ['auto','builtin','native'].includes(m)?m:'auto'}catch(_){return 'auto'}}
+function rc7IsTV(ua,touchPoints){return /android tv|google tv|smart[- ]?tv|hbbtv|netcast|webos|tizen|\baft\w*\b|\bshield\b|\bmitv\b/i.test(ua)||(/android/i.test(ua)&&(!/mobile/i.test(ua)||touchPoints===0)&&touchPoints===0)}
+function rc7BuiltIn(mode,ua,touchPoints){return mode==='builtin'||(mode==='auto'&&rc7IsTV(ua,touchPoints))}
+function rc7UseBuiltIn(){return rc7BuiltIn(rc7Mode(),navigator.userAgent,navigator.maxTouchPoints||0)}
+function rc7Managed(input){return !!input?.matches?.('input[data-rc7-search="true"]')}
+function rc7ApplyInput(input){
+  if(rc7UseBuiltIn()){
+    if(!input.readOnly||rc7Managed(input)){input.dataset.rc7Search='true';input.readOnly=true;input.setAttribute('inputmode','none');input.setAttribute('aria-haspopup','dialog')}
+  }else if(rc7Managed(input)){delete input.dataset.rc7Search;input.readOnly=false;input.removeAttribute('inputmode');input.removeAttribute('aria-haspopup')}
+}
+function rc7SetMode(value){if(!['auto','builtin','native'].includes(value))return;try{localStorage.setItem(RC7_KEYBOARD_KEY,value)}catch(_){}rc5InstallKeyboardButtons();rc7Layout()}
+function rc7Layout(){const bg=$('#modalBg');if(bg)bg.classList.toggle('rc7-tv-search',!!$('#modal #tmdbQ')&&(rc7UseBuiltIn()||rc7IsTV(navigator.userAgent,navigator.maxTouchPoints||0)))}
+function rc7ActivateSearch(event){const input=event.target;if(!rc7Managed(input)||input.disabled)return false;if(event.type==='keydown'&&!['Enter',' ','Accept','Select','DPAD_CENTER'].includes(event.key)&&event.keyCode!==23)return false;event.preventDefault();event.stopImmediatePropagation();if(!event.repeat)rc5OpenKeyboard(input,input);return true}
+// A same-URL history entry lets browser Back dismiss the keyboard without changing app routes.
+let rc7Closing=null;
+function rc7PushKeyboard(k){try{k.historyURL=location.href;k.historyId=String(Date.now())+'-'+Math.random().toString(36).slice(2);history.pushState({...history.state,rc7Keyboard:k.historyId},'',k.historyURL)}catch(_){k.historyId=null}}
+function rc7FinishClose(k,commit){
   if(!k.input.isConnected)return;
   if(commit){k.input.value=k.value;k.input.dispatchEvent(new Event('input',{bubbles:true}));
     if(k.input.id==='search')runGlobalSearch();
-    else if(k.input.id==='tmdbQ')k.input.form?.requestSubmit();
+    else if(k.input.id==='tmdbQ'){const form=k.input.form;if(form){if(typeof form.requestSubmit==='function')form.requestSubmit();else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}}
     else if(k.input.id==='manualQuery')$('#manualSearchBtn')?.click();}
   const target=k.input.id==='homeSearch'&&commit?$('#listSearch'):k.input;
-  if(target?.getClientRects().length)(k.trigger?.isConnected&&k.trigger.getClientRects().length?k.trigger:target).focus({preventScroll:true});
+  if(target?.getClientRects().length){const focus=rc7Managed(target)?target:(k.trigger!==k.input&&k.trigger?.isConnected&&k.trigger.getClientRects().length?k.trigger:target);if(focus===target&&!rc7Managed(target)&&k.trigger===k.input){target.blur();return}focus.focus({preventScroll:true})}
 }
+function rc7CloseKeyboard(commit=false,fromHistory=false){
+  const k=rc5Keyboard;if(!k)return;rc5Keyboard=null;k.panel.remove();
+  if(!fromHistory&&k.historyId&&history.state?.rc7Keyboard===k.historyId&&location.href===k.historyURL){
+    rc7Closing={k,commit,timer:0};const pending=rc7Closing;
+    pending.timer=setTimeout(()=>{if(rc7Closing!==pending)return;rc7Closing=null;try{if(history.state?.rc7Keyboard===k.historyId){const state={...history.state};delete state.rc7Keyboard;history.replaceState(state,'',location.href)}}catch(_){}rc7FinishClose(k,commit)},750);
+    try{history.back()}catch(_){clearTimeout(pending.timer);rc7Closing=null;try{const state={...history.state};delete state.rc7Keyboard;history.replaceState(state,'',location.href)}catch(_){}rc7FinishClose(k,commit)}
+    return;
+  }
+  rc7FinishClose(k,commit);
+}
+function rc7OnPopState(event){
+  const pending=rc7Closing;
+  if(pending){clearTimeout(pending.timer);rc7Closing=null;if(location.href===pending.k.historyURL){rc7FinishClose(pending.k,pending.commit);return}rc7FinishClose(pending.k,false)}
+  if(rc5Keyboard){const k=rc5Keyboard,same=location.href===k.historyURL;rc7CloseKeyboard(false,true);if(same)return}
+  scheduleAppRouteApply();
+}
+function rc7BackKey(event){return ['Escape','BrowserBack','GoBack','Backspace','Back','Cancel','XF86Back'].includes(event.key)||[4,166,461,10009].includes(event.keyCode)}
+
+function rc5CloseKeyboard(commit=false){rc7CloseKeyboard(commit)}
 function rc5OpenKeyboard(input,trigger){
-  if(!input||!RC5_SEARCH_IDS.has(input.id)||input.disabled||input.readOnly)return;
-  if(rc5Keyboard)rc5CloseKeyboard();
+  if(!input||!RC5_SEARCH_IDS.has(input.id)||input.disabled||(input.readOnly&&!rc7Managed(input)))return;
+  if(rc5Keyboard||rc7Closing)return;
+  input.blur();
   const panel=document.createElement('div');panel.className='rc5-keyboard';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Экранная клавиатура');
   const k=rc5Keyboard={panel,input,trigger,value:input.value,caret:input.value.length,lang:'ru',shift:false};
   const preview=document.createElement('div');preview.className='rc5-preview';preview.setAttribute('aria-live','polite');
@@ -3747,25 +3792,26 @@ function rc5OpenKeyboard(input,trigger){
   function update(){preview.textContent=k.value.slice(0,k.caret)+'▏'+k.value.slice(k.caret)}
   function draw(focusIndex=0){rows.replaceChildren();const groups=[['RU','EN','123','⇧'],...RC5_KEYS[k.lang].map(r=>Array.from(k.shift?r.toUpperCase():r)),['←','→','Пробел','⌫','Очистить','Готово','Отмена']];
     for(const group of groups){const row=document.createElement('div');row.className='rc5-keyrow';for(const label of group){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{const index=[...rows.querySelectorAll('button')].indexOf(b);if(['RU','EN','123'].includes(label)){k.lang={RU:'ru',EN:'en','123':'num'}[label];draw(index);return}if(label==='⇧'){k.shift=!k.shift;draw(index);return}if(label==='Готово'){rc5CloseKeyboard(true);return}if(label==='Отмена'){rc5CloseKeyboard();return}if(label==='←'||label==='→'){k.caret=Math.max(0,Math.min(k.value.length,k.caret+(label==='←'?-1:1)))}else{const edit=rc5EditText(k.value,k.caret,k.caret,label==='⌫'?'delete':label==='Очистить'?'clear':label==='Пробел'?' ':label);k.value=edit.value;k.caret=edit.caret}update()};row.append(b)}rows.append(row)}update();const buttons=rows.querySelectorAll('button');buttons[Math.min(focusIndex,buttons.length-1)]?.focus();}
-  draw();
+  rc7PushKeyboard(k);draw();
 }
 function rc5KeyboardEvent(event){
   const k=rc5Keyboard;if(!k)return false;
   if(!k.input.isConnected){rc5CloseKeyboard();return false}
-  if(['Escape','BrowserBack','GoBack','Backspace'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();rc5CloseKeyboard();return true}
+  if(rc7BackKey(event)){event.preventDefault();event.stopImmediatePropagation();rc5CloseKeyboard();return true}
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();const buttons=[...k.panel.querySelectorAll('button')],active=document.activeElement;const next=event.key==='Tab'?buttons[(buttons.indexOf(active)+(event.shiftKey?-1:1)+buttons.length)%buttons.length]:tvDirectionalCandidate(active?.closest('.rc5-keyboard')?active:buttons[0],event.key.slice(5).toLowerCase(),buttons);(next||buttons[0])?.focus();return true}
   if((event.key==='Enter'||event.key===' ')&&!k.panel.contains(document.activeElement)){event.preventDefault();event.stopImmediatePropagation();k.panel.querySelector('button')?.focus();return true}
   return false;
 }
 function rc5InstallKeyboardButtons(){
-  for(const id of RC5_SEARCH_IDS){const input=document.getElementById(id);if(!input||input.dataset.rc5Keyboard)continue;input.dataset.rc5Keyboard='true';const b=document.createElement('button');b.type='button';b.className='small-btn rc5-keyboard-open';b.textContent='⌨';b.setAttribute('aria-label','Открыть экранную клавиатуру');b.title='Экранная клавиатура';b.onclick=()=>rc5OpenKeyboard(input,b);input.after(b);}
+  for(const id of RC5_SEARCH_IDS){const input=document.getElementById(id);if(!input)continue;rc7ApplyInput(input);if(input.dataset.rc5Keyboard)continue;input.dataset.rc5Keyboard='true';const b=document.createElement('button');b.type='button';b.className='small-btn rc5-keyboard-open';b.textContent='⌨';b.setAttribute('aria-label','Открыть экранную клавиатуру');b.title='Экранная клавиатура';b.onclick=()=>rc5OpenKeyboard(input,b);input.after(b);}
 }
 
 const RC5_THEME_KEY='watchlist_staging_theme';
 function rc5Theme(){try{return localStorage.getItem(RC5_THEME_KEY)==='warm'?'warm':'dark'}catch(_){return 'dark'}}
 function rc5ApplyTheme(value,save=false){const theme=value==='warm'?'warm':'dark';document.documentElement.dataset.rc5Theme=theme;if(save)try{localStorage.setItem(RC5_THEME_KEY,theme)}catch(_){} }
-rc5ApplyTheme(rc5Theme());rc5InstallKeyboardButtons();
-new MutationObserver(()=>{if(rc5Keyboard&&!rc5Keyboard.input.isConnected)rc5CloseKeyboard();rc5InstallKeyboardButtons()}).observe(document.body,{childList:true,subtree:true});
+rc5ApplyTheme(rc5Theme());rc5InstallKeyboardButtons();rc7Layout();
+document.addEventListener('click',rc7ActivateSearch,true);
+new MutationObserver(()=>{if(rc5Keyboard&&!rc5Keyboard.input.isConnected)rc5CloseKeyboard();rc5InstallKeyboardButtons();rc7Layout()}).observe(document.body,{childList:true,subtree:true});
 // RC6: keep focused modal fields above the software keyboard.
 function rc6ViewportLayout(layoutHeight,visibleHeight,offsetTop,focused,landscape){
   const reduced=layoutHeight-visibleHeight>Math.max(100,layoutHeight*.15);
@@ -3808,7 +3854,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc6',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc7',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
