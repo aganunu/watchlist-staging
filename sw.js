@@ -1,7 +1,7 @@
-const CACHE = 'staging-watchlist-beta15-rc2';
+const CACHE = 'staging-watchlist-beta15-rc4';
 const CACHE_PREFIX = 'staging-watchlist-beta15-';
-const BUILD_MARKER = 'beta15-staging-rc3';
-const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta15-staging-rc3["'])[^>]*>/i;
+const BUILD_MARKER = 'beta15-staging-rc4';
+const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta15-staging-rc4["'])[^>]*>/i;
 const ROOT_URL = new URL('./', self.location.href).href;
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_PATH = new URL(ROOT_URL).pathname;
@@ -65,7 +65,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  if (request.mode === 'navigate' && url.origin === self.location.origin && url.pathname.startsWith(ROOT_PATH)) {
+  if (request.mode === 'navigate' && url.origin === self.location.origin && (url.pathname === ROOT_PATH || url.pathname === INDEX_PATH)) {
     event.respondWith((async () => {
       try {
         const cachedShell = await (await caches.open(CACHE)).match(INDEX_URL);

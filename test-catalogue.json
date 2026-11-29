@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "targetKey": "movie|library:M::Demo Movie::2024",
+      "url": "https://aganunu.github.io/watchlist-staging/test-clip.mp4",
+      "format": "mp4"
+    },
+    {
+      "targetKey": "movie|tmdb:movie:157336",
+      "url": "https://aganunu.github.io/watchlist-staging/test-clip.mp4",
+      "format": "mp4"
+    }
+  ]
+}

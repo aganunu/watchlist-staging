@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc3">
+<meta name="watchlist-build" content="beta15-staging-rc4">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -183,7 +183,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 </style>
 
 </head>
-<body><aside style="background:#78350f;color:white;padding:8px;text-align:center;font:14px system-ui">STAGING - TEST DATA ONLY</aside>
+<body><aside style="background:#78350f;color:white;padding:8px;text-align:center;font:14px system-ui">STAGING RC4 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -885,6 +885,7 @@ async function openFirstCloudSync(){
 async function runCloudSync({reason='manual',manual=false}={}){
   if(loadCloudRecoverySession()){if(manual)openCloudPasswordRecovery();return false}if(cloudConflictContext){if(manual){if(cloudConflictContext.kind==='tab')openTabConflictChoice(cloudConflictContext);else if(cloudConflictContext.record)openCloudSyncChoice(cloudConflictContext.record,{conflict:true})}return false}if(!manual&&!AUTO_SYNC_V1_ENABLED||cloudSyncBusy)return false;
   if(!manual&&(document.visibilityState!=='visible'||navigator.onLine===false))return false;
+  if(navigator.onLine===false){cloudUiStatus='Нет сети · изменения сохранены локально';renderSyncCard();return false}
   if(!acquireCloudLease()){cloudUiStatus='Синхронизация выполняется в другой вкладке';renderSyncCard();return false}
   const request=++cloudSyncRequest;cloudSyncAbortController?.abort();const controller=typeof AbortController==='function'?new AbortController():null;cloudSyncAbortController=controller;cloudSyncBusy=true;cloudUiStatus='Проверяю облако…';renderSyncCard();
   try{
@@ -1039,6 +1040,7 @@ async function runGlobalSearch(){
   const query=globalSearchQuery.trim(),request=++globalSearchState.request;
   clearTimeout(globalSearchState.timer);
   if(!query){globalSearchState.results=[];globalSearchState.status='idle';globalSearchState.error='';renderSearch();return}
+  if(navigator.onLine===false){globalSearchState.status='error';globalSearchState.error='Глобальный поиск недоступен без интернета. Локальная библиотека работает.';renderSearch();return}
   globalSearchState.status='loading';globalSearchState.error='';renderSearch();
   try{
     const data=await tmdbSearch(query);if(request!==globalSearchState.request)return;
@@ -1798,6 +1800,7 @@ function homeEnginePairingUrl(input){
 const HOME_INVITE_PREFIX='#home-pair/';
 const HOME_SEND_PREFIX='#home-send/';
 const HOME_INVITE_PATH='/rest/v1/watchlist_home_invites';
+const STAGING_TEST_CATALOGUE_URL='https://aganunu.github.io/watchlist-staging/test-catalogue.json';
 const HOME_INVITE_CODE=/^[A-Za-z0-9_-]{43}$/;
 class HomeInviteError extends Error{}
 let homeInviteQrLoad=null;
@@ -1838,7 +1841,7 @@ async function homeInviteDatabase(session,{filter='',method='GET',body=null,sign
   const response=await fetch(SUPABASE_URL+HOME_INVITE_PATH+filter,{
     method,headers,body:body?JSON.stringify(body):undefined,signal,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'
   });
-  if(!response.ok)throw new HomeInviteError('Сопряжение через аккаунт недоступно. Можно подключить каталог вручную.');
+  if(!response.ok)throw new HomeInviteError('Сопряжение через аккаунт недоступно (HTTP '+response.status+'). Можно подключить каталог вручную.');
   return response.json();
 }
 async function encryptHomeInvite(key,url){
@@ -1868,6 +1871,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     <p id="homeInviteStatus" role="status" aria-live="polite"></p>
     <div class="home-invite-actions" id="homeInvitePhone" ${sendOnPhone?'':'hidden'}>
       <label>HTTPS-адрес доверенного каталога <input type="url" id="homeInvitePhoneUrl" autocomplete="off" spellcheck="false"></label>
+      <button type="button" class="small-btn" id="stagingPhoneFixture">Подставить тестовый HTTPS-каталог</button>
       <button type="button" class="small-btn gold" id="homeInvitePhoneApprove">Разрешить передачу каталога</button>
     </div>
     <div class="home-invite-actions" id="homeInviteStandard" ${sendOnPhone?'hidden':''}>
@@ -1875,6 +1879,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     <button type="button" class="small-btn" id="homeInviteTvCancel" hidden>Отменить запрос</button>
     <button type="button" class="small-btn gold" id="homeInviteTvAccept" hidden>Подключить полученный каталог</button>
     <button type="button" class="small-btn" id="homeInviteList">Проверить ожидающие подключения</button>
+    <button type="button" class="small-btn" id="stagingConnectFixture">Подключить тестовый каталог (заменяет текущий)</button>
     <button type="button" class="small-btn" id="homeInviteCreate" aria-describedby="homeInviteCreateHint">Разрешить передачу каталога на 5 минут</button><p id="homeInviteCreateHint" style="font-size:.9em;color:var(--muted)" aria-live="polite"></p>
     <div id="homeInviteQr" style="max-width:100%;overflow:hidden"></div>
     <label id="homeInviteShare" hidden>Одноразовый код <input id="homeInviteCode" readonly autocomplete="off"></label>
@@ -1888,6 +1893,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   const list=$('#homeInviteList'),create=$('#homeInviteCreate'),revoke=$('#homeInviteRevoke'),accept=$('#homeInviteAccept'),disconnect=$('#homeInviteDisconnect');
   const tv=$('#homeInviteTv'),tvCancel=$('#homeInviteTvCancel'),tvAccept=$('#homeInviteTvAccept');
   const phoneApprove=$('#homeInvitePhoneApprove'),phoneUrl=$('#homeInvitePhoneUrl');
+  const stagingFixture=$('#stagingConnectFixture'),stagingPhoneFixture=$('#stagingPhoneFixture');
   const modalBack=$('#modalBack');
   const controls=()=>[...form.querySelectorAll('button,input')].filter(control=>!control.disabled&&!control.closest('[hidden]')&&control.getClientRects().length);
   modalBack.onkeydown=event=>{if(event.key==='ArrowDown'){event.preventDefault();controls()[0]?.focus()}};
@@ -1906,20 +1912,22 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   const clearCode=()=>{clearTimeout(expiry);share.hidden=true;shareCode.value='';qrHost.replaceChildren()};
   const render=()=>{
     const enabled=sameAccount()&&!!globalThis.crypto?.subtle;
-    list.disabled=revoke.disabled=accept.disabled=tv.disabled=!enabled||!!controller||!!tvRequest;
-    create.disabled=!enabled||!!controller||!!tvRequest||!homeEnginePairedUrl;
+    const networkReady=enabled&&navigator.onLine!==false;
+    list.disabled=revoke.disabled=accept.disabled=tv.disabled=stagingFixture.disabled=!networkReady||!!controller||!!tvRequest;
+    create.disabled=!networkReady||!!controller||!!tvRequest||!homeEnginePairedUrl;
     const hint=$('#homeInviteCreateHint');
     const explanation=!sameAccount()?'Войдите в аккаунт и снова откройте подключение устройства.':
       !globalThis.crypto?.subtle?'Для передачи требуется безопасное HTTPS-соединение.':
+      navigator.onLine===false?'Нет интернета. Передача каталога недоступна офлайн.':
       controller?'Выполняется запрос. Дождитесь результата.':
       tvRequest?'Сначала завершите или отмените текущий запрос QR.':
-      !homeEnginePairedUrl?'Сначала вернитесь назад и подключите домашний каталог по HTTPS. Импорт JSON-файла без HTTPS-адреса не подходит для передачи.':
+      !homeEnginePairedUrl?'Подключите домашний каталог по HTTPS в окне выбора источника. Для проверки используйте тестовый каталог выше. Импорт JSON-файла без HTTPS-адреса не подходит для передачи.':
       'Каталог подключён. Можно создать одноразовый код на 5 минут.';
     if(hint.textContent!==explanation)hint.textContent=explanation;
     create.title=explanation;
-    phoneApprove.disabled=!enabled||!!controller||!phoneCode;
+    phoneApprove.disabled=stagingPhoneFixture.disabled=!networkReady||!!controller||!phoneCode;
     tvCancel.hidden=!tvRequest;tvCancel.disabled=!enabled;
-    tvAccept.hidden=!tvRequest?.ready;tvAccept.disabled=!enabled||!!controller;
+    tvAccept.hidden=!tvRequest?.ready;tvAccept.disabled=!networkReady||!!controller;
     disconnect.disabled=!!controller||!homeEnginePairedAccount;
   };
   const forgetTv=()=>{clearTimeout(tvPoll);tvRequest=null;clearCode()};
@@ -1928,8 +1936,9 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     if(visible()){status.textContent='Сессия изменилась. Откройте сопряжение снова.';render()}
   };
   invalidateHomePairing=invalidate;
+  const refreshNetwork=()=>{if(navigator.onLine===false)controller?.abort();if(visible())render()};
   const dispose=()=>{
-    observer.disconnect();window.removeEventListener('pagehide',dispose);
+    observer.disconnect();window.removeEventListener('pagehide',dispose);window.removeEventListener('online',refreshNetwork);window.removeEventListener('offline',refreshNetwork);
     if(invalidateHomePairing===invalidate)invalidateHomePairing=null;
     invalidate();
   };
@@ -1937,8 +1946,10 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   observer.observe($('#modalBg'),{attributes:true,attributeFilter:['class']});
   observer.observe($('#modal'),{childList:true});
   window.addEventListener('pagehide',dispose,{once:true});
+  window.addEventListener('online',refreshNetwork);window.addEventListener('offline',refreshNetwork);
   const run=async (action,{quiet=false}={})=>{
     if(controller||!sameAccount()||!globalThis.crypto?.subtle)return;
+    if(navigator.onLine===false){if(!quiet)status.textContent='Нет интернета. Подключение устройства требует сети.';return}
     const active=controller=new AbortController(),signal=active.signal;
     const timer=setTimeout(()=>active.abort(),HOME_ENGINE_CONNECT_TIMEOUT);
     const current=()=>visible()&&sameAccount()&&!signal.aborted;
@@ -1952,6 +1963,14 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
         error instanceof HomeInviteError?error.message:'Не удалось выполнить подключение. Проверьте сеть или подключите каталог вручную.';
     }finally{clearTimeout(timer);controller=null;if(visible())render()}
   };
+  stagingFixture.onclick=()=>run(async(session,signal,current)=>{
+    const url=homeEnginePairingUrl(STAGING_TEST_CATALOGUE_URL);
+    const raw=await fetchHomeEngineCatalogue(url,signal);
+    if(!current())return;
+    importHomeEngineCatalogue(raw);homeEnginePairedAccount=owner;homeEnginePairedUrl=url;
+    status.textContent='Тестовый каталог подключён. Можно создать одноразовый код. В каталоге только искусственный ролик.';
+  });
+  stagingPhoneFixture.onclick=()=>{if(!sameAccount()||!phoneCode)return;phoneUrl.value=STAGING_TEST_CATALOGUE_URL;status.textContent='Тестовый адрес подставлен. Подтвердите передачу вручную.';};
   list.onclick=()=>run(async(session,signal,current)=>{
     const rows=await homeInviteDatabase(session,{filter:'?select=expires_at&order=expires_at.desc&limit=20',signal});
     if(current())status.textContent=rows.length?'Есть ожидающее подключение. Отсканируйте QR или введите одноразовый код.'
@@ -1968,7 +1987,8 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     shareCode.value=code;share.hidden=false;
     status.textContent='Код готов. Он действует до 5 минут и используется один раз.';
     expiry=setTimeout(()=>{if(visible()){clearCode();status.textContent='Срок действия кода истёк.'}},Math.min(300000,Math.max(0,Date.parse(row.expires_at)-Date.now())));
-    await renderHomeInviteQr(qrHost,HOME_INVITE_PREFIX,code,()=>current()&&!share.hidden);
+    const qrShown=await renderHomeInviteQr(qrHost,HOME_INVITE_PREFIX,code,()=>current()&&!share.hidden).catch(()=>false);
+    if(!qrShown&&current()&&!share.hidden)status.textContent='Код готов. QR не загрузился — используйте одноразовый код ниже.';
   });
   revoke.onclick=()=>run(async(session,signal,current)=>{
     await homeInviteDatabase(session,{method:'DELETE',filter:'?owner_id=eq.'+encodeURIComponent(owner)+'&select=id',signal});
@@ -3684,8 +3704,14 @@ $$('[data-state]').forEach(b=>b.onclick=()=>{const was=b.classList.contains('act
 $$('[data-search-type]').forEach(b=>b.onclick=()=>{$$('[data-search-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');searchType=b.dataset.searchType;renderSearch()});
 $$('[data-state-go]').forEach(b=>b.addEventListener('click',()=>{stateFilter=b.dataset.stateGo||'all';showView('list');$$('[data-state]').forEach(x=>x.classList.toggle('active',x.dataset.state===stateFilter));applyFilters()}));
 ;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE={"movies":[{"title":"Demo Movie","year":2024,"type":"M","rating":8.1,"desc":"Synthetic test card","genres":["Drama"]}],"series":[{"title":"Demo Series","year":2023,"type":"S","rating":8.3,"desc":"Synthetic test card","genres":["Drama"]}]};rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
+function updateStagingNetworkStatus(){
+  const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
+  if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
+  if(offline&&globalSearchState.status==='loading'){clearTimeout(globalSearchState.timer);globalSearchState.request++;globalSearchState.status='error';globalSearchState.error='Глобальный поиск недоступен без интернета. Локальная библиотека работает.';if(currentView==='search')renderSearch()}
+}
+window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc3',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc4',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
