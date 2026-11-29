@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc5">
+<meta name="watchlist-build" content="beta15-staging-rc6">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -188,10 +188,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 :root[data-rc5-theme="warm"] .modal,:root[data-rc5-theme="warm"] .random{background:var(--panel)}:root[data-rc5-theme="warm"] .modal input,:root[data-rc5-theme="warm"] .modal select{background:var(--bg)}
 .search-wrap,.tmdb-search-form,.manual-search-box{grid-template-columns:minmax(0,1fr) auto auto}@media(max-width:720px){.tmdb-search-form,.manual-search-box{grid-template-columns:minmax(0,1fr) auto}.tmdb-search-form button[type=submit],.manual-search-box #manualSearchBtn{grid-column:1/-1}}.rc5-keyboard-open{min-width:40px;padding:8px;color:var(--gold2)}
 .rc5-keyboard{position:fixed;z-index:10000;inset:auto max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));margin:auto;max-width:1000px;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 0 0 100vmax #0009;max-height:85vh;overflow:auto}.rc5-preview{padding:10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere;min-height:44px}.rc5-keyrow{display:flex;gap:5px;margin:6px 0}.rc5-keyrow button{flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:4px;font-size:clamp(11px,2vw,20px)}.rc5-keyrow button:focus{outline:3px solid var(--gold2);background:var(--bg)}
+
+/* RC6: visible viewport for native keyboard, with landscape fallback. */
+.modal-bg.rc6-editing{inset:0;align-items:flex-start;overflow:hidden;padding-top:calc(var(--rc6-top,0px) + max(8px,env(safe-area-inset-top)));padding-bottom:8px}
+.modal-bg.rc6-editing .modal{max-height:calc(var(--rc6-height,44vh) - max(8px,env(safe-area-inset-top)) - 8px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;}
+.modal-bg.rc6-editing input,.modal-bg.rc6-editing textarea{scroll-margin-block:12px}
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING RC5 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING RC6 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -3761,6 +3766,41 @@ function rc5Theme(){try{return localStorage.getItem(RC5_THEME_KEY)==='warm'?'war
 function rc5ApplyTheme(value,save=false){const theme=value==='warm'?'warm':'dark';document.documentElement.dataset.rc5Theme=theme;if(save)try{localStorage.setItem(RC5_THEME_KEY,theme)}catch(_){} }
 rc5ApplyTheme(rc5Theme());rc5InstallKeyboardButtons();
 new MutationObserver(()=>{if(rc5Keyboard&&!rc5Keyboard.input.isConnected)rc5CloseKeyboard();rc5InstallKeyboardButtons()}).observe(document.body,{childList:true,subtree:true});
+// RC6: keep focused modal fields above the software keyboard.
+function rc6ViewportLayout(layoutHeight,visibleHeight,offsetTop,focused,landscape){
+  const reduced=layoutHeight-visibleHeight>Math.max(100,layoutHeight*.15);
+  if(!focused)return null;
+  if(reduced)return {top:Math.max(0,offsetTop),height:Math.max(1,visibleHeight)};
+  if(landscape)return {top:0,height:Math.round(Math.min(layoutHeight,visibleHeight)*.44)};
+  return null;
+}
+function rc6UpdateModalViewport(){
+  const backdrop=document.getElementById('modalBg'),modal=document.getElementById('modal');
+  if(!backdrop||!modal)return;
+  const active=document.activeElement;
+  const editing=!backdrop.classList.contains('hidden')&&modal.contains(active)&&active.matches('textarea:not([readonly]),input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=button]):not([type=submit]):not([type=hidden])');
+  const vv=window.visualViewport;
+  const height=window.innerHeight,visible=vv?.height||height;
+  const layout=rc6ViewportLayout(height,visible,vv?.offsetTop||0,editing,window.innerWidth>height*1.25);
+  backdrop.classList.toggle('rc6-editing',!!layout);
+  if(!layout){backdrop.style.removeProperty('--rc6-top');backdrop.style.removeProperty('--rc6-height');return}
+  backdrop.style.setProperty('--rc6-top',layout.top+'px');backdrop.style.setProperty('--rc6-height',layout.height+'px');
+  requestAnimationFrame(()=>{
+    if(document.activeElement!==active||!modal.contains(active))return;
+    const field=active.getBoundingClientRect(),box=modal.getBoundingClientRect();
+    if(field.bottom>box.bottom-12)modal.scrollTop+=field.bottom-box.bottom+12;
+    else if(field.top<box.top+12)modal.scrollTop-=box.top+12-field.top;
+  });
+}
+let rc6ViewportTimer=0;
+function rc6ScheduleViewport(){clearTimeout(rc6ViewportTimer);rc6ViewportTimer=setTimeout(rc6UpdateModalViewport,0)}
+document.addEventListener('focusin',rc6ScheduleViewport);
+document.addEventListener('focusout',rc6ScheduleViewport);
+window.addEventListener('resize',rc6ScheduleViewport);
+window.visualViewport?.addEventListener('resize',rc6ScheduleViewport);
+window.visualViewport?.addEventListener('scroll',rc6ScheduleViewport);
+new MutationObserver(rc6ScheduleViewport).observe(document.getElementById('modalBg'),{attributes:true,attributeFilter:['class']});
+
 function updateStagingNetworkStatus(){
   const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
   if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
@@ -3768,7 +3808,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc5',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc6',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
