@@ -1,7 +1,7 @@
-const CACHE = 'staging-watchlist-beta15-b18-media2';
+const CACHE = 'staging-watchlist-beta15-b19-organizer1';
 const CACHE_PREFIX = 'staging-watchlist-beta15-';
-const BUILD_MARKER = 'beta18-staging-media2';
-const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta18-staging-media2["'])[^>]*>/i;
+const BUILD_MARKER = 'beta19-staging-organizer1';
+const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta19-staging-organizer1["'])[^>]*>/i;
 const ROOT_URL = new URL('./', self.location.href).href;
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_PATH = new URL(ROOT_URL).pathname;
@@ -77,7 +77,9 @@ self.addEventListener('fetch', event => {
         finally { clearTimeout(timer); }
         if (!response.ok && cachedShell) return cachedShell;
         const isCanonical = url.pathname === ROOT_PATH || url.pathname === INDEX_PATH;
-        if (response.ok && isCanonical && await responseHasCurrentBuild(response)) {
+        const matchingBuild = response.ok && isCanonical && await responseHasCurrentBuild(response);
+        if (response.ok && isCanonical && !matchingBuild && cachedShell) return cachedShell;
+        if (matchingBuild) {
           const cache = await caches.open(CACHE);
           await cache.put(INDEX_URL, response.clone());
         }
@@ -107,6 +109,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     try {
       const response = await fetch(request, {cache: 'no-store'});
+      if (!response.ok) { const cached = await (await caches.open(CACHE)).match(request); if (cached) return cached; }
       if (response.ok) {
         const cache = await caches.open(CACHE);
         await cache.put(request, response.clone());
