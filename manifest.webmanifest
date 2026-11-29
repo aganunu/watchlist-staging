@@ -1,0 +1,23 @@
+{
+    "name":  "Watchlist STAGING",
+    "short_name":  "WL Test",
+    "description":  "Личный кино-менеджер фильмов и сериалов",
+    "id":  "./?staging=1",
+    "start_url":  "./?staging=1",
+    "scope":  "./",
+    "display":  "standalone",
+    "background_color":  "#14100d",
+    "theme_color":  "#d4a24c",
+    "icons":  [
+                  {
+                      "src":  "./icon-180.png",
+                      "sizes":  "180x180",
+                      "type":  "image/png"
+                  },
+                  {
+                      "src":  "./icon-512.png",
+                      "sizes":  "512x512",
+                      "type":  "image/png"
+                  }
+              ]
+}

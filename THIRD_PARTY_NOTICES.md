@@ -1,0 +1,48 @@
+# Third-party notices
+
+Beta 15 Player foundation loads the following open-source browser libraries from version-pinned CDN URLs. They are not bundled into this repository.
+
+## Vidstack Player 1.15.6
+
+- Project: https://github.com/vidstack/player
+- Version: `1.15.6`
+- License: MIT
+- Copyright: Vidstack contributors
+- Runtime: `https://cdn.jsdelivr.net/npm/vidstack@1.15.6/cdn/with-layouts/vidstack.js`
+- Styles: exact `vidstack@1.15.6` paths under `player/styles/`
+
+The full license text is available at https://github.com/vidstack/player/blob/v1.15.6/LICENSE.
+
+## hls.js 1.7.1
+
+- Project: https://github.com/video-dev/hls.js
+- Version: `1.7.1`
+- License: Apache License 2.0
+- Copyright: hls.js contributors
+- Runtime: `https://cdn.jsdelivr.net/npm/hls.js@1.7.1/dist/hls.min.js`
+
+The full license text is available at https://github.com/video-dev/hls.js/blob/v1.7.1/LICENSE.
+
+## QR Code Generator for JavaScript 1.4.4
+
+The unmodified `qrcode-generator-1.4.4.js` is bundled from the [versioned npm release](https://www.npmjs.com/package/qrcode-generator/v/1.4.4). Its SHA-256 is `18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780`.
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
