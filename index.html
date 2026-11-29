@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc1">
+<meta name="watchlist-build" content="beta15-staging-rc2">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -1865,7 +1865,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
   const sendOnPhone=mode==='send';
   openSubModal('Подключение устройства',`<div class="sync-form" id="homeInviteForm">
     <p>Войдите в один аккаунт на обоих устройствах. Передавайте код только лично.</p>
-    <p id="homeInviteStatus" role="status"></p>
+    <p id="homeInviteStatus" role="status" aria-live="polite"></p>
     <div class="home-invite-actions" id="homeInvitePhone" ${sendOnPhone?'':'hidden'}>
       <label>HTTPS-адрес доверенного каталога <input type="url" id="homeInvitePhoneUrl" autocomplete="off" spellcheck="false"></label>
       <button type="button" class="small-btn gold" id="homeInvitePhoneApprove">Разрешить передачу каталога</button>
@@ -1875,7 +1875,7 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     <button type="button" class="small-btn" id="homeInviteTvCancel" hidden>Отменить запрос</button>
     <button type="button" class="small-btn gold" id="homeInviteTvAccept" hidden>Подключить полученный каталог</button>
     <button type="button" class="small-btn" id="homeInviteList">Проверить ожидающие подключения</button>
-    <button type="button" class="small-btn" id="homeInviteCreate">Разрешить передачу каталога на 5 минут</button>
+    <button type="button" class="small-btn" id="homeInviteCreate" aria-describedby="homeInviteCreateHint">Разрешить передачу каталога на 5 минут</button><p id="homeInviteCreateHint" style="font-size:.9em;color:var(--muted)" aria-live="polite"></p>
     <div id="homeInviteQr" style="max-width:100%;overflow:hidden"></div>
     <label id="homeInviteShare" hidden>Одноразовый код <input id="homeInviteCode" readonly autocomplete="off"></label>
     <button type="button" class="small-btn" id="homeInviteRevoke">Отозвать ожидающие коды</button>
@@ -1908,6 +1908,15 @@ function openHomeEngineAccountPairing({code='',mode='receive',backFn=closeModal,
     const enabled=sameAccount()&&!!globalThis.crypto?.subtle;
     list.disabled=revoke.disabled=accept.disabled=tv.disabled=!enabled||!!controller||!!tvRequest;
     create.disabled=!enabled||!!controller||!!tvRequest||!homeEnginePairedUrl;
+    const hint=$('#homeInviteCreateHint');
+    const explanation=!sameAccount()?'Войдите в аккаунт и снова откройте подключение устройства.':
+      !globalThis.crypto?.subtle?'Для передачи требуется безопасное HTTPS-соединение.':
+      controller?'Выполняется запрос. Дождитесь результата.':
+      tvRequest?'Сначала завершите или отмените текущий запрос QR.':
+      !homeEnginePairedUrl?'Сначала вернитесь назад и подключите домашний каталог по HTTPS. Импорт JSON-файла без HTTPS-адреса не подходит для передачи.':
+      'Каталог подключён. Можно создать одноразовый код на 5 минут.';
+    if(hint.textContent!==explanation)hint.textContent=explanation;
+    create.title=explanation;
     phoneApprove.disabled=!enabled||!!controller||!phoneCode;
     tvCancel.hidden=!tvRequest;tvCancel.disabled=!enabled;
     tvAccept.hidden=!tvRequest?.ready;tvAccept.disabled=!enabled||!!controller;
@@ -3676,7 +3685,7 @@ $$('[data-search-type]').forEach(b=>b.onclick=()=>{$$('[data-search-type]').forE
 $$('[data-state-go]').forEach(b=>b.addEventListener('click',()=>{stateFilter=b.dataset.stateGo||'all';showView('list');$$('[data-state]').forEach(x=>x.classList.toggle('active',x.dataset.state===stateFilter));applyFilters()}));
 ;(async()=>{try{const invite=takeHomeEngineInviteHash();loadState();cloudSession=await restoreCloudSession();checkHomeEnginePairingAccount();cloudDeviceId=loadCloudDeviceId();BASE=await fetchBase();rebuild();if(cloudAuthRouteBlocked){showView('home',{restore:true,route:false});showCloudAuthStartupNotice();return}appRouteReady=true;applyAppRoute({initial:true});if(cloudAuthStartupNotice)showCloudAuthStartupNotice();else if(invite&&!loadCloudRecoverySession())openHomeEngineAccountPairing(invite);startCloudAutoSync()}catch(e){$('#heroCount').textContent='Ошибка загрузки';$('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}})()
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error)),{once:true});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc2',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error)),{once:true});
 }
 </script>
 </body>
