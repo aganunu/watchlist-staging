@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta16-staging-discovery1">
+<meta name="watchlist-build" content="beta17-staging-history1">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -203,10 +203,12 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
 /* B16 local features, inherit RC7 theme tokens */
 .b16-shelf-off,.b16-history[hidden]{display:none!important}.b16-toolbar,.b16-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.b16-toolbar button,.b16-actions button{min-height:44px}.b16-toolbar .small-btn{flex:1}.b16-muted,.b16-history-label{color:var(--muted);font-size:.9em}.b16-history{margin:8px 0 16px}.b16-history-chips{display:flex;gap:8px;overflow-x:auto;padding:5px 3px 8px;scroll-padding:8px}.b16-history-chips button{flex:0 0 auto;max-width:min(360px,85vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}.b16-config-row{display:grid;grid-template-columns:minmax(0,1fr) auto 44px 44px;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px}.b16-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b16-filter{text-align:left;min-height:58px}.b16-filter small,.b16-result small{display:block;color:var(--muted);overflow-wrap:anywhere}.b16-filter b{display:block;overflow-wrap:anywhere}.b16-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b16-choices button{min-height:44px}.b16-choices [aria-pressed=true],.b16-actions [aria-pressed=true],.b16-config-row [aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}.b16-result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.b16-result b{overflow-wrap:anywhere}.b16-reason{font-size:11px!important;white-space:normal!important;color:var(--muted)!important;line-height:1.35}.b16-result button{min-height:42px}@media(max-width:480px){.b16-config-row{grid-template-columns:minmax(0,1fr) auto 38px 38px}.b16-result{grid-template-columns:1fr 1fr}.b16-result>div{grid-column:1/-1}.b16-choices{grid-template-columns:1fr}}
 
+.b17-stack{display:grid;gap:8px;margin-block:10px}.b17-episode{text-align:left;white-space:normal}.b17-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.b17-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.b17-calendar button{padding:5px 2px;min-width:0;min-height:44px;display:grid;place-content:center}.b17-calendar small,.b17-record small{display:block;color:var(--muted);font-size:12px}.b17-calendar .b17-has{border-color:var(--gold);color:var(--gold2)}.b17-calendar [aria-pressed=true]{background:var(--gold);color:var(--bg)}.b17-calendar [aria-pressed=true] small{color:inherit}.b17-record{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:5px}.b17-record button{justify-self:start}
+
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING BETA 16 D1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING BETA 17 H1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -238,7 +240,7 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
     <button class="quick-action" id="tonightAction"><b>🌆 Сегодня вечером</b><span id="tonightActionText">Выбрать фильм или сериал</span></button>
     <button class="quick-action" id="doubleAction"><b>🎬+📺 Двойной сеанс</b><span>Случайный фильм + сериал</span></button>
   </div>
-  <div class="b16-toolbar"><button type="button" class="small-btn gold" id="b16PickBtn">Умный подбор</button><button type="button" class="small-btn" id="b16HomeSettings">Настроить главную</button></div>
+  <div class="b16-toolbar"><button type="button" class="small-btn gold" id="b16PickBtn">Умный подбор</button></div>
   <div id="b16Shelves"><div id="tonightSlot"></div>
 
   <section class="section continue-section hidden" id="continueSection"><div class="section-head"><h2>Продолжить просмотр</h2><div class="section-actions"><button type="button" class="carousel-nav" data-carousel-nav="continueCarousel" data-dir="-1" aria-label="Прокрутить продолжение просмотра влево">←</button><button type="button" class="carousel-nav" data-carousel-nav="continueCarousel" data-dir="1" aria-label="Прокрутить продолжение просмотра вправо">→</button></div></div><div class="carousel-shell"><div class="carousel" id="continueCarousel" aria-label="Продолжить просмотр"></div></div></section>
@@ -295,6 +297,7 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
     <button type="button" class="profile-link" id="profileHomePairing">Подключение домашнего каталога <span aria-hidden="true">›</span></button>
     <button class="profile-link" id="profileAdd"><span>＋ Добавить фильм или сериал</span><span>›</span></button>
     <button class="profile-link" id="profileData"><span>💾 Данные и резервная копия</span><span>›</span></button>
+    <button type="button" class="profile-link" id="profileJournal"><span>История просмотров и календарь</span><span>›</span></button>
     <button class="profile-link" id="profileTech"><span>⚙️ Настройки и TMDB</span><span>›</span></button>
     <button class="profile-link" id="profileSafeRepair"><span>🛡️ Безопасное обновление</span><span>›</span></button>
     <button class="profile-link" id="profileAbout"><span>ℹ️ О приложении</span><span>›</span></button>
@@ -506,7 +509,7 @@ function normalizeWatchlistStateShape(value){
   Object.keys(target.identities).forEach(key=>{const entry=target.identities[key];if(!isPlainObject(entry)){delete target.identities[key];return}if(!Array.isArray(entry.aliases))entry.aliases=[]});
   Object.keys(target.titleAliases).forEach(key=>{if(!Array.isArray(target.titleAliases[key]))target.titleAliases[key]=[]});
   Object.keys(target.tmdbMeta).forEach(key=>{if(!isPlainObject(target.tmdbMeta[key]))delete target.tmdbMeta[key]});
-  normalizeTonightSelection(target);normalizePlaybackProgress(target);return target;
+  normalizeTonightSelection(target);normalizePlaybackProgress(target);target.b17Marks=b17Normalize(target.b17Marks);return target;
 }
 function loadState(){let stored;try{stored=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch(e){stored={}};state=normalizeWatchlistStateShape(stored);ensureIdentityState();ensureBatchState();cloudLastSeenState=cloneJSON(state)}
 function saveState({origin=SYNC_ORIGINS.LOCAL,reason='state-change'}={}){
@@ -618,9 +621,9 @@ function cloudStateDigest(value){
 }
 const SYNC_FORBIDDEN_KEYS=/^(?:tmdbToken|tmdb_token|watchlist_tmdb_key|access_token|refresh_token|token_hash|provider_token|provider_refresh_token|password|credentials|sourceUrl|source_url|blobUrl|blob_url|filePath|file_path|localFile|local_file|cloudSession|recoverySession)$/i;
 function sanitizeSyncValue(value){if(Array.isArray(value))return value.map(sanitizeSyncValue);if(!isPlainObject(value))return value;const clean={};Object.entries(value).forEach(([key,entry])=>{if(!SYNC_FORBIDDEN_KEYS.test(key))clean[key]=sanitizeSyncValue(entry)});return clean}
-function canonicalSyncState(value){const payload=sanitizeSyncValue(cloneJSON(value));delete payload.tmdbUnresolvedExpanded;return payload}
+function canonicalSyncState(value){const payload=sanitizeSyncValue(cloneJSON(value));delete payload.tmdbUnresolvedExpanded;const marks=b17Normalize(payload.b17Marks);if(Object.keys(marks).length)payload.b17Marks=marks;else delete payload.b17Marks;return payload}
 function cloudPayload(){return canonicalSyncState(state)}
-const SYNC_KNOWN_FIELDS=new Set(['watched','pins','addedItems','identityHistory','batchHistory','tmdbAuditLog','tmdbUpdateHistory','tmdbReviewSkipped','tmdbUnresolved','tmdbMeta','ratings','notes','identities','titleAliases','tonightId','tonightSelection','playbackProgress','manualReviewQueue','lastBatchUndo']);
+const SYNC_KNOWN_FIELDS=new Set(['watched','pins','addedItems','identityHistory','batchHistory','tmdbAuditLog','tmdbUpdateHistory','tmdbReviewSkipped','tmdbUnresolved','tmdbMeta','ratings','notes','identities','titleAliases','tonightId','tonightSelection','playbackProgress','b17Marks','manualReviewQueue','lastBatchUndo']);
 function syncEqual(a,b){return stableSerialize(a)===stableSerialize(b)}
 function syncClone(value){return value===undefined?undefined:cloneJSON(value)}
 function syncValuePresent(value){if(value==null||value===false||value===0||value==='')return false;if(Array.isArray(value))return value.length>0;if(isPlainObject(value))return Object.keys(value).some(key=>syncValuePresent(value[key]));return true}
@@ -629,6 +632,7 @@ function resolvePrimitiveArray(base,local,cloud,path,conflicts){const values=new
 function resolveAddedItems(base,local,cloud,path,conflicts){const map=items=>{const result=new Map();(items||[]).forEach(item=>result.set(addedItemKey(item),item));return result},bm=map(base),lm=map(local),cm=map(cloud),out=[];for(const key of new Set([...bm.keys(),...lm.keys(),...cm.keys()])){const value=resolveThreeWayValue(bm.get(key),lm.get(key),cm.get(key),[...path,key],conflicts);if(value!==undefined)out.push(value)}return out}
 function resolveThreeWayValue(base,local,cloud,path,conflicts){
   if(syncEqual(local,cloud))return syncClone(local);if(syncEqual(local,base))return syncClone(cloud);if(syncEqual(cloud,base))return syncClone(local);
+  if(path.length===1&&path[0]==='b17Marks'){const left=b17Normalize(local),right=b17Normalize(cloud),ancestor=b17Normalize(base),out={};for(const key of new Set([...Object.keys(ancestor),...Object.keys(left),...Object.keys(right)])){const b=ancestor[key],l=left[key],c=right[key];let chosen;if(syncEqual(l,c))chosen=l;else if(syncEqual(l,b))chosen=c;else if(syncEqual(c,b))chosen=l;else if(l&&c&&l.at!==c.at)chosen=l.at>c.at?l:c;else{conflicts.push('b17Marks.'+key);chosen=l}if(chosen)out[key]=chosen}return Object.keys(out).length?out:undefined}
   if(path.length===1&&!SYNC_KNOWN_FIELDS.has(path[0])){conflicts.push(path.join('.'));return syncClone(local)}
   if(path[0]==='playbackProgress'&&path.length===2&&isPlainObject(local)&&isPlainObject(cloud)){const lu=Number(local.updatedAt)||0,cu=Number(cloud.updatedAt)||0;if(lu>0&&cu>0&&lu!==cu)return syncClone(lu>cu?local:cloud);conflicts.push(path.join('.'));return syncClone(local)}
   if(Array.isArray(base)||Array.isArray(local)||Array.isArray(cloud)){
@@ -1228,7 +1232,7 @@ function bindRows(){}
 function updateStats(){const watched=items.filter(isWatched).length,fav=items.filter(isFav).length,rs=items.map(ratingOf).filter(x=>x!=null);$('#heroCount').textContent=`${items.length} позиций в вашем списке`;$('#favNum').textContent=fav;$('#avgNum').textContent=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'—';$('#watchedNum').textContent=watched;$('#watchedSub').textContent=`из ${items.length}`;$('#status').textContent=`TMDB: ${Object.keys(state.tmdbMeta||{}).length} карточек в локальном кэше · токен ${localStorage.getItem(TOKEN_KEY)?'сохранён':'не задан'}`}
 function byId(id){return items.find(x=>idFor(x)===id)}
 function toggleFav(id){state.pins=state.pins||[];state.pins=state.pins.includes(id)?state.pins.filter(x=>x!==id):[...state.pins,id];saveState();rebuild()}
-function toggleWatched(id){state.watched=state.watched||[];state.watched=state.watched.includes(id)?state.watched.filter(x=>x!==id):[...state.watched,id];saveState();rebuild()}
+function toggleWatched(id){state.watched=state.watched||[];const next=!state.watched.includes(id),it=byId(id);state.watched=next?[...state.watched,id]:state.watched.filter(x=>x!==id);if(it)b17MakeMark(it,0,0,next,'manual');saveState();rebuild()}
 function openModal(html,options={}){
   const wasHidden=$('#modalBg').classList.contains('hidden');
   if(wasHidden&&isTvFocusable(document.activeElement))tvModalReturnFocus=document.activeElement;
@@ -1439,13 +1443,14 @@ function renderDetailPageModel(model,{preserveInteraction=false,focusId=''}={}){
   const tonightButtonLabel=tonightActive?(library.type==='S'&&tonightSelection?`🌆 ${tonightSelectionLabel(tonightSelection,{long:true})}`:'🌆 На вечер'):'🌆 Добавить на вечер';
   const libraryActions=isInLibrary?`${activeDetailRandom?'<button type="button" class="small-btn gold" id="detailRandomAgain">🎲 Ещё вариант</button>':''}<button type="button" class="small-btn ${isFav(library)?'on':''}" id="detailFav">${isFav(library)?'★ В избранном':'☆ В избранное'}</button><button type="button" class="small-btn ${isWatched(library)?'on':''}" id="detailWatched">${isWatched(library)?'✓ Просмотрено':'○ Отметить просмотренным'}</button><button type="button" class="small-btn ${tonightActive?'on':''}" id="detailTonight">${esc(tonightButtonLabel)}</button><button type="button" class="small-btn" disabled>Уже в списке</button>${model.kpUrl?`<a class="small-btn" target="_blank" rel="noopener noreferrer" href="${esc(model.kpUrl)}">Кинопоиск ↗</a>`:''}`:`<button type="button" class="small-btn gold" id="detailAdd">Добавить в мой список</button><button type="button" class="small-btn" disabled>☆ Избранное</button><button type="button" class="small-btn" disabled>○ Просмотрено</button><button type="button" class="small-btn" disabled>🌆 На вечер</button><div class="detail-page-note">Избранное, просмотренное и «На вечер» доступны после добавления позиции в «Мой список».</div>`;
   const tonightNote=tonightActive&&library.type==='S'?`<div class="tonight-selection-note"><b>Сегодня вечером:</b> ${esc(tonightSelectionLabel(tonightSelection,{long:true}))}</div>`:'';
-  host.innerHTML=`<div class="detail-page-shell"><div class="detail-page-poster" role="img" aria-label="Постер: ${esc(model.title)}" style="${model.poster?`background-image:url('${esc(model.poster)}')`:''}"></div><div class="detail-page-main"><h1 tabindex="-1" id="detailTitle">${esc(model.title)}</h1>${model.original&&norm(model.original)!==norm(model.title)?`<div class="detail-page-original">${esc(model.original)}</div>`:''}<div class="detail-page-meta"><span>${esc(model.year||'Год не указан')} · ${model.mediaType==='tv'?'Сериал':'Фильм'}</span><span>★ ${model.rating!=null?Number(model.rating).toFixed(1):'—'}</span>${identityBadge}</div>${facts?`<div class="detail-page-facts">${facts}</div>`:''}${tonightNote}${model.extendedHtml||''}<p class="detail-page-overview">${esc(model.overview||'Описание пока не добавлено.')}</p><div class="detail-page-actions"><button type="button" class="small-btn gold" id="detailPlay">▶ Открыть плеер</button><button type="button" class="small-btn" id="detailWatch">Где смотреть ↗</button>${libraryActions}</div></div></div>`;
+  host.innerHTML=`<div class="detail-page-shell"><div class="detail-page-poster" role="img" aria-label="Постер: ${esc(model.title)}" style="${model.poster?`background-image:url('${esc(model.poster)}')`:''}"></div><div class="detail-page-main"><h1 tabindex="-1" id="detailTitle">${esc(model.title)}</h1>${model.original&&norm(model.original)!==norm(model.title)?`<div class="detail-page-original">${esc(model.original)}</div>`:''}<div class="detail-page-meta"><span>${esc(model.year||'Год не указан')} · ${model.mediaType==='tv'?'Сериал':'Фильм'}</span><span>★ ${model.rating!=null?Number(model.rating).toFixed(1):'—'}</span>${identityBadge}</div>${facts?`<div class="detail-page-facts">${facts}</div>`:''}${tonightNote}${model.extendedHtml||''}<p class="detail-page-overview">${esc(model.overview||'Описание пока не добавлено.')}</p><div class="detail-page-actions"><button type="button" class="small-btn gold" id="detailPlay">▶ Открыть плеер</button><button type="button" class="small-btn" id="detailWatch">Где смотреть ↗</button>${libraryActions}${isInLibrary&&library.type==='S'?'<button type="button" class="small-btn" id="b17EpisodeMarks">Учёт серий</button>':''}</div></div></div>`;
   $('#detailPlay').onclick=()=>openPlaybackForDetail(model);
   $('#detailWatch').onclick=()=>openWatchPickerForItem(library||{title:model.title,year:model.year},closeModal);
   if(isInLibrary){
     if($('#detailRandomAgain'))$('#detailRandomAgain').onclick=()=>openRandomDetails(id);
     $('#detailFav').onclick=()=>{toggleFav(id);renderActiveDetail({preserveInteraction:true,focusId:'detailFav'})};
     $('#detailWatched').onclick=()=>{toggleWatched(id);renderActiveDetail({preserveInteraction:true,focusId:'detailWatched'})};
+    if($('#b17EpisodeMarks'))$('#b17EpisodeMarks').onclick=()=>b17OpenEpisodeSeasons(library);
     $('#detailTonight').onclick=()=>library.type==='S'?openSeriesTonightSelector(library,{returnFocusId:'detailTonight'}):(()=>{setTonight(state.tonightId===id?null:id);renderActiveDetail({preserveInteraction:true,focusId:'detailTonight'})})();
     host.querySelectorAll('.season-tonight-select').forEach(button=>button.onclick=()=>openSeasonTonightSelector(library,Number(button.dataset.season),{backFn:()=>closeTonightSelectorToDetail(button.id)}));
   }else{
@@ -1646,7 +1651,7 @@ function persistPlaybackProgress({force=false,ended=false}={}){
   const completed=isPlaybackProgressComplete(snapshot.currentTime,snapshot.duration,{ended:ended||session.finished}),key=session.key;
   if(snapshot.currentTime<playbackResumeMinimum(snapshot.duration)&&!completed)return false;
   const previous=normalizePlaybackProgress(state)[key];if(force&&previous&&Math.abs(previous.currentTime-snapshot.currentTime)<.5&&Math.abs(previous.duration-snapshot.duration)<.5&&previous.completed===completed&&now-previous.updatedAt<1200)return false;
-  state.playbackProgress[key]=playbackProgressEntry(session.target,snapshot.currentTime,snapshot.duration,{completed});session.lastStoredAt=now;session.completed=completed;saveState({origin:SYNC_ORIGINS.PLAYBACK,reason:'playback-progress'});renderContinueWatching();updatePlayerEpisodeProgress();return true;
+  state.playbackProgress[key]=playbackProgressEntry(session.target,snapshot.currentTime,snapshot.duration,{completed});session.lastStoredAt=now;session.completed=completed;if(completed&&!previous?.completed)b17RecordCompletion(session.target);saveState({origin:SYNC_ORIGINS.PLAYBACK,reason:'playback-progress'});renderContinueWatching();if(completed&&!previous?.completed){updateStats();b16RenderHome()}updatePlayerEpisodeProgress();return true;
 }
 function clearPlayerTargetProgress(key,reason){
   const progress=normalizePlaybackProgress(state);
@@ -2215,7 +2220,8 @@ function updatePlayerEpisodeProgress(){
   const season=Number($('#playerContentPanel').dataset.season),progress=normalizePlaybackProgress(state);
   $$('#playerPanelEpisodes [data-episode]').forEach(button=>{
     const key=playbackProgressKey({...activePlaybackTarget,seasonNumber:season,episodeNumber:Number(button.dataset.episode)}),entry=progress[key];
-    button.querySelector('.player-panel-progress').textContent=entry?.completed?'✓ Просмотрено':isPlaybackProgressResumable(entry)?'Продолжить · '+playbackClock(entry.currentTime):'';
+    const it=b17TargetItem(activePlaybackTarget),marked=it?b17EpisodeWatched(it,season,Number(button.dataset.episode)):!!entry?.completed;
+    button.querySelector('.player-panel-progress').textContent=marked?'✓ Просмотрено':isPlaybackProgressResumable(entry)?'Продолжить · '+playbackClock(entry.currentTime):'';
   });
 }
 function renderPlayerPanelSeason(model,target,request,seasonNumber){
@@ -2567,7 +2573,7 @@ function backupCounts(s){
 }
 function makeFullBackup(includeToken=false){
   const counts=backupCounts(state),token=localStorage.getItem(TOKEN_KEY);
-  const backup={format:BACKUP_FORMAT,formatVersion:BACKUP_VERSION,appVersion:'Beta 15',exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,summary:counts,state:cloneJSON(state)};
+  const backup={format:BACKUP_FORMAT,formatVersion:BACKUP_VERSION,appVersion:'Beta 17',exportedAt:new Date().toISOString(),storageKey:STORAGE_KEY,summary:counts,state:cloneJSON(state)};
   if(includeToken===true&&token)backup.tmdbToken=token;
   return backup;
 }
@@ -2650,6 +2656,7 @@ function mergeWatchlistState(current,incoming){
   out.addedItems=mergeAddedItems(current.addedItems,incoming.addedItems);
   out.identities=mergeIdentities(current.identities,incoming.identities);
   out.playbackProgress=mergePlaybackProgress(current.playbackProgress,incoming.playbackProgress);
+  out.b17Marks=b17Merge(current.b17Marks,incoming.b17Marks);
   out.tonightId=currentTonight.tonightId||incomingTonight.tonightId||null;
   const refinement=currentTonight.tonightId===out.tonightId&&currentTonight.tonightSelection?currentTonight.tonightSelection:incomingTonight.tonightId===out.tonightId?incomingTonight.tonightSelection:null;
   if(refinement)out.tonightSelection=cloneJSON(refinement);else delete out.tonightSelection;
@@ -3144,6 +3151,7 @@ function openTechPanel(options={}){
   markProfileRouteSection('settings',{route:options.route!==false});
   const hasToken=!!localStorage.getItem(TOKEN_KEY);
   openModal(`<h2>⚙️ Настройки и TMDB</h2><label>Оформление <select id="rc5Theme"><option value="dark">Тёмное</option><option value="warm">Тёплое</option></select></label><label>Клавиатура поиска <select id="rc7KeyboardMode"><option value="auto">Автоматически (TV — встроенная)</option><option value="builtin">Встроенная Watchlist</option><option value="native">Системная / физическая</option></select></label>
+    <div class="setting-row"><div style="font-size:26px">⌂</div><div><b>Главный экран</b><small>Порядок и видимость полок</small></div><button type="button" id="b16HomeSettings" aria-label="Настроить главную">›</button></div>
     <div class="setting-row">
       <div style="font-size:26px">🔑</div>
       <div><b>TMDB Token</b><small>${hasToken?'Сохранён на этом устройстве':'Не найден'}</small></div>
@@ -3158,13 +3166,14 @@ function openTechPanel(options={}){
     <p style="color:var(--muted)">Технические параметры спрятаны сюда, чтобы не перегружать основной интерфейс.</p>`);
   $('#rc5Theme').value=rc5Theme();$('#rc5Theme').onchange=e=>rc5ApplyTheme(e.target.value,true);
   $('#rc7KeyboardMode').value=rc7Mode();$('#rc7KeyboardMode').onchange=e=>rc7SetMode(e.target.value);
+  $('#b16HomeSettings').onclick=()=>b16OpenHomeSettings();
   $('#tmdbTokenManage').onclick=openTokenManager;
   $('#tmdbCacheManage').onclick=openCacheManager;
   $('#safeRepairTech').onclick=openSafeRepairPanel;
 }
 function openAboutPanel(options={}){
   markProfileRouteSection('about',{route:options.route!==false});
-  openModal(`<h2>ℹ️ О приложении</h2><p>Кино-менеджер v6 Beta 15</p><p style="color:var(--muted)">Личный каталог фильмов и сериалов с поиском, синхронизацией и встроенным Player.</p>`);
+  openModal(`<h2>ℹ️ О приложении</h2><p>Кино-менеджер v6 Beta 17</p><p style="color:var(--muted)">Личный каталог фильмов и сериалов с поиском, синхронизацией и встроенным Player.</p>`);
 }
 
 function addedItemFromTmdb(x){
@@ -3885,8 +3894,8 @@ function b16Recommend(models,limit=12){const seen=new Set(),weights=new Map(),wa
 function b16ShelfNodes(){return {tonight:$('#tonightSlot'),continue:$('#continueSection'),top:$('#topCarousel')?.closest('.section'),favorites:$('#favoritesCarousel')?.closest('.section'),recommend:$('#b16Recommendations')}}
 function b16ApplyShelves(){const host=$('#b16Shelves');if(!host)return;const nodes=b16ShelfNodes();const wanted=b16ShelfPrefs.order.map(k=>nodes[k]).filter(Boolean);if(wanted.some((n,i)=>host.children[i]!==n)){const active=document.activeElement;for(const n of wanted)host.append(n);if(active&&isTvFocusable(active))active.focus({preventScroll:true})}for(const [key,node] of Object.entries(nodes)){if(node)node.classList.toggle('b16-shelf-off',!b16ShelfEnabled(key))}}
 let b16RecSignature='';
-function b16RenderHome(){b16ApplyShelves();const box=$('#b16RecCarousel'),section=$('#b16Recommendations');if(!box||!section||!b16ShelfEnabled('recommend'))return;const rec=b16Recommend(b16Models(items)),markup=rec.length?rec.map(m=>cardHTML(m.item).replace(/<\/div><\/article>$/,`<span class="b16-reason">${esc(m.reason)}</span></div></article>`)).join(''):'<div class="empty">Добавляй фильмы в избранное и отмечай просмотренные. Здесь появятся непросмотренные позиции твоей библиотеки с общими жанрами.</div>';if(b16RecSignature!==markup){b16RecSignature=markup;const old=document.activeElement,focused=box.contains(old)?old.closest('.media-card')?.dataset.id:null,left=box.scrollLeft;box.classList.toggle('favorites-empty',!rec.length);box.innerHTML=markup;box.scrollLeft=left;bindDetailTriggers(box);bindCarouselNavigation(box);if(focused){const card=[...box.querySelectorAll('.media-card')].find(x=>x.dataset.id===focused);(card?.querySelector('.detail-poster')||$('#b16HomeSettings'))?.focus({preventScroll:true})}}}
-function b16OpenHomeSettings(focusId){const rows=b16ShelfPrefs.order.map((key,i)=>`<div class="b16-config-row"><span>${esc(B16_SHELF_NAMES[key])}</span><button type="button" class="small-btn" id="b16-show-${key}" data-b16-toggle="${key}" aria-pressed="${b16ShelfEnabled(key)}">${b16ShelfEnabled(key)?'Видна':'Скрыта'}</button><button type="button" class="small-btn" id="b16-up-${key}" data-b16-move="${key}" data-step="-1" aria-label="Выше: ${esc(B16_SHELF_NAMES[key])}" ${i===0?'disabled':''}>↑</button><button type="button" class="small-btn" id="b16-down-${key}" data-b16-move="${key}" data-step="1" aria-label="Ниже: ${esc(B16_SHELF_NAMES[key])}" ${i===b16ShelfPrefs.order.length-1?'disabled':''}>↓</button></div>`).join('');openModal(`<h2>Настроить главную</h2><p class="b16-muted">Порядок и видимость сохраняются на этом устройстве. Скрытие полки не удаляет фильмы и отметки.</p>${rows}<p id="b16PrefsStatus" role="status"></p><div class="b16-actions"><button type="button" class="small-btn" id="b16ResetShelves">Сбросить</button><button type="button" class="small-btn gold" id="b16FinishShelves">Готово</button></div>`);const apply=(id)=>{const saved=b16Save(B16_SHELF_KEY,b16ShelfPrefs);renderCarousels();b16OpenHomeSettings(id);if(!saved)$('#b16PrefsStatus').textContent='Не удалось сохранить: настройка действует до перезагрузки.'};$$('#modal [data-b16-toggle]').forEach(b=>b.onclick=()=>{const key=b.dataset.b16Toggle;b16ShelfPrefs.hidden=b16ShelfEnabled(key)?[...b16ShelfPrefs.hidden,key]:b16ShelfPrefs.hidden.filter(x=>x!==key);apply(b.id)});$$('#modal [data-b16-move]').forEach(b=>b.onclick=()=>{b16ShelfPrefs=b16MoveShelf(b16ShelfPrefs,b.dataset.b16Move,Number(b.dataset.step));apply(b.id)});$('#b16ResetShelves').onclick=()=>{b16ShelfPrefs=b16NormalizeShelves(null);apply('b16ResetShelves')};$('#b16FinishShelves').onclick=()=>closeModal();if(focusId)requestAnimationFrame(()=>{const b=document.getElementById(focusId);(b&&!b.disabled?b:$('#b16FinishShelves'))?.focus()})}
+function b16RenderHome(){b16ApplyShelves();const box=$('#b16RecCarousel'),section=$('#b16Recommendations');if(!box||!section||!b16ShelfEnabled('recommend'))return;const rec=b16Recommend(b16Models(items)),markup=rec.length?rec.map(m=>cardHTML(m.item).replace(/<\/div><\/article>$/,`<span class="b16-reason">${esc(m.reason)}</span></div></article>`)).join(''):'<div class="empty">Добавляй фильмы в избранное и отмечай просмотренные. Здесь появятся непросмотренные позиции твоей библиотеки с общими жанрами.</div>';if(b16RecSignature!==markup){b16RecSignature=markup;const old=document.activeElement,focused=box.contains(old)?old.closest('.media-card')?.dataset.id:null,left=box.scrollLeft;box.classList.toggle('favorites-empty',!rec.length);box.innerHTML=markup;box.scrollLeft=left;bindDetailTriggers(box);bindCarouselNavigation(box);if(focused){const card=[...box.querySelectorAll('.media-card')].find(x=>x.dataset.id===focused);(card?.querySelector('.detail-poster')||$('#b16PickBtn'))?.focus({preventScroll:true})}}}
+function b16OpenHomeSettings(focusId){const rows=b16ShelfPrefs.order.map((key,i)=>`<div class="b16-config-row"><span>${esc(B16_SHELF_NAMES[key])}</span><button type="button" class="small-btn" id="b16-show-${key}" data-b16-toggle="${key}" aria-pressed="${b16ShelfEnabled(key)}">${b16ShelfEnabled(key)?'Видна':'Скрыта'}</button><button type="button" class="small-btn" id="b16-up-${key}" data-b16-move="${key}" data-step="-1" aria-label="Выше: ${esc(B16_SHELF_NAMES[key])}" ${i===0?'disabled':''}>↑</button><button type="button" class="small-btn" id="b16-down-${key}" data-b16-move="${key}" data-step="1" aria-label="Ниже: ${esc(B16_SHELF_NAMES[key])}" ${i===b16ShelfPrefs.order.length-1?'disabled':''}>↓</button></div>`).join('');openModal(`<h2>Настроить главную</h2><p class="b16-muted">Порядок и видимость сохраняются на этом устройстве. Скрытие полки не удаляет фильмы и отметки.</p>${rows}<p id="b16PrefsStatus" role="status"></p><div class="b16-actions"><button type="button" class="small-btn" id="b16ResetShelves">Сбросить</button><button type="button" class="small-btn gold" id="b16FinishShelves">Готово</button></div>`);const apply=(id)=>{const saved=b16Save(B16_SHELF_KEY,b16ShelfPrefs);renderCarousels();b16OpenHomeSettings(id);if(!saved)$('#b16PrefsStatus').textContent='Не удалось сохранить: настройка действует до перезагрузки.'};$$('#modal [data-b16-toggle]').forEach(b=>b.onclick=()=>{const key=b.dataset.b16Toggle;b16ShelfPrefs.hidden=b16ShelfEnabled(key)?[...b16ShelfPrefs.hidden,key]:b16ShelfPrefs.hidden.filter(x=>x!==key);apply(b.id)});$$('#modal [data-b16-move]').forEach(b=>b.onclick=()=>{b16ShelfPrefs=b16MoveShelf(b16ShelfPrefs,b.dataset.b16Move,Number(b.dataset.step));apply(b.id)});$('#b16ResetShelves').onclick=()=>{b16ShelfPrefs=b16NormalizeShelves(null);apply('b16ResetShelves')};$('#b16FinishShelves').onclick=()=>{openTechPanel({route:false});requestAnimationFrame(()=>$('#b16HomeSettings')?.focus())};if(focusId)requestAnimationFrame(()=>{const b=document.getElementById(focusId);(b&&!b.disabled?b:$('#b16FinishShelves'))?.focus()})}
 const B16_PICK_DEFAULT={type:'M',minutes:120,rating:7.5,genre:'all',mood:'any',unwatched:true,unknown:false};
 let b16Picker={...B16_PICK_DEFAULT},b16PickerRan=false,b16Page=0;
 function b16Fields(){return {type:{label:'Тип',values:[['M','Фильмы'],['S','Сериалы'],['all','Любой']]},minutes:{label:'До',values:[[0,'Без ограничения'],[60,'60 мин'],[90,'90 мин'],[120,'120 мин'],[150,'150 мин'],[180,'180 мин']]},rating:{label:'Рейтинг от',values:[[0,'Любой'],[6,'6.0'],[7,'7.0'],[7.5,'7.5'],[8,'8.0'],[8.5,'8.5'],[9,'9.0']]},genre:{label:'Жанр',values:[['all','Любой'],...[...new Set(items.flatMap(b16Genres))].sort((a,b)=>a.localeCompare(b,'ru')).map(g=>[g,g])]},mood:{label:'Настроение',values:[['any','Любое'],['light','Лёгкое'],['tense','Напряжённое'],['inspire','Вдохновляющее'],['dynamic','Динамичное']]}}}
@@ -3896,8 +3905,70 @@ function b16RenderPicker(focusId){const fields=b16Fields();if(!fields.genre.valu
 function b16DrawResults(){const host=$('#b16PickerResults');if(!host)return;const {matches,unknown,counts}=b16Pick(b16Models(items),b16Picker),pageSize=5,pages=Math.max(1,Math.ceil(matches.length/pageSize),Math.ceil(unknown.length/pageSize));b16Page%=pages;const part=matches.slice(b16Page*pageSize,(b16Page+1)*pageSize),other=unknown.slice(b16Page*pageSize,(b16Page+1)*pageSize);const all=[...part,...other],row=(m,i)=>`<div class="b16-result"><div><b>${esc(m.title)}</b><small>${esc([m.type==='S'?'Сериал':'Фильм',m.minutes!==null?m.minutes+' мин':'Длительность неизвестна',m.rating!==null?'★ '+m.rating.toFixed(1):'Без рейтинга',m.watched?'Просмотрено':'Не просмотрено',...m.genres.slice(0,3)].join(' · '))}</small></div><button type="button" class="small-btn" data-b16-detail="${i}">Карточка</button><button type="button" class="small-btn gold" data-b16-tonight="${i}">На вечер</button></div>`;host.innerHTML=`<h3>Подходят: ${matches.length}</h3>${part.map(row).join('')||'<p class="b16-muted">Нет подходящих позиций на этой странице. Измени фильтры или включи неизвестную длительность.</p>'}${counts.unknown?`<p class="b16-muted">Без подтверждённой длительности: ${counts.unknown}. Сериалы не считаются фильмами по хронометражу.</p>`:''}${other.length?`<h3>Длительность неизвестна — отдельно</h3>${other.map((m,i)=>row(m,i+part.length)).join('')}`:''}${!matches.length&&!unknown.length?`<p class="b16-muted">Исключено по очереди: тип ${counts.type}, просмотр ${counts.watched}, жанр ${counts.genre}, настроение ${counts.mood}, рейтинг ${counts.rating}, время ${counts.time}. Фильтры не ослаблены автоматически.</p>`:''}${pages>1?`<button type="button" class="small-btn" id="b16More">Другой вариант · ${b16Page+1}/${pages}</button>`:''}`;host.querySelectorAll('[data-b16-detail]').forEach(b=>b.onclick=()=>{const m=all[Number(b.dataset.b16Detail)];if(m&&byId(m.id))openLibraryDetail(m.id,{itemKey:'control:b16PickBtn',triggerRole:'details'})});host.querySelectorAll('[data-b16-tonight]').forEach(b=>b.onclick=()=>{const m=all[Number(b.dataset.b16Tonight)],it=m&&byId(m.id);if(!it)return;if(it.type==='S')openSeriesTonightSelector(it,{backFn:()=>b16RenderPicker()});else{setTonight(m.id);closeModal()}});if($('#b16More'))$('#b16More').onclick=()=>{b16Page=(b16Page+1)%pages;b16DrawResults();$('#b16More')?.focus()}}
 // Independent row-wise navigation: adjacent row only; keep x anchor during vertical movement.
 function b16KeyboardMove(k,active,direction){const rows=[...k.panel.querySelectorAll('.rc5-keyrow')].map(r=>[...r.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.disabled));const i=rows.findIndex(r=>r.includes(active));if(i<0){k.b16Anchor=null;return rows.flat()[0]||null}const row=rows[i],j=row.indexOf(active);if(direction==='left'||direction==='right'){k.b16Anchor=null;return row[j+(direction==='left'?-1:1)]||active}const dest=rows[i+(direction==='up'?-1:1)];if(!dest?.length)return active;const rect=active.getBoundingClientRect(),x=k.b16Anchor?.element===active?k.b16Anchor.x:(rect.left+rect.right)/2;let best=null,score=Infinity;for(const b of dest){const r=b.getBoundingClientRect(),distance=Math.max(r.left-x,x-r.right,0),rank=distance*10000+Math.abs((r.left+r.right)/2-x);if(rank<score){score=rank;best=b}}if(best)k.b16Anchor={element:best,x};return best||active}
-$('#b16PickBtn').onclick=()=>{b16PickerRan=false;b16Page=0;b16RenderPicker()};$('#b16HomeSettings').onclick=()=>b16OpenHomeSettings();window.b16DiscoveryReady=true;b16ApplyShelves();b16RenderHistory();
+$('#b16PickBtn').onclick=()=>{b16PickerRan=false;b16Page=0;b16RenderPicker()};window.b16DiscoveryReady=true;b16ApplyShelves();b16RenderHistory();
 // END B16 local Discovery
+
+// Beta 17: dated viewing marks. One latest mark per library movie/show/episode.
+function b17Key(id,s=0,e=0){return 'view:'+JSON.stringify([id,s,e])}
+function b17Normalize(raw){
+  const out={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
+  for(const [key,r] of Object.entries(raw)){
+    if(!r||typeof r!=='object'||typeof r.id!=='string'||!r.id||r.id.length>700||!['M','S'].includes(r.type)||typeof r.watched!=='boolean'||!Number.isSafeInteger(r.at)||r.at<=0||r.at>8640000000000000)continue;
+    const s=r.season,e=r.episode;if(!Number.isSafeInteger(s)||!Number.isSafeInteger(e)||s<0||e<0||s>10000||e>100000||(s===0)!==(e===0)||(s>0&&r.type!=='S')||key!==b17Key(r.id,s,e))continue;
+    out[key]={id:r.id,type:r.type,season:s,episode:e,watched:r.watched,at:r.at,title:typeof r.title==='string'?r.title.slice(0,500):'',episodeTitle:typeof r.episodeTitle==='string'?r.episodeTitle.slice(0,300):'',source:r.source==='player'?'player':'manual'};
+  }return out;
+}
+function b17Merge(a,b){const out=b17Normalize(a);for(const [k,v] of Object.entries(b17Normalize(b))){if(!out[k]||v.at>out[k].at)out[k]=v}return out}
+function b17MakeMark(it,s,e,watched,source,episodeTitle='',now=Date.now()){
+  const id=idFor(it),key=b17Key(id,s,e),prev=state.b17Marks?.[key];
+  if(prev?.watched===watched)return false;
+  const record={id,type:it.type==='S'?'S':'M',season:s,episode:e,watched,at:Math.max(now,(prev?.at||0)+1),title:String(it.title||'').slice(0,500),episodeTitle:String(episodeTitle||'').slice(0,300),source};
+  const valid=b17Normalize({[key]:record});if(!valid[key])return false;
+  if(!state.b17Marks)state.b17Marks={};state.b17Marks[key]=valid[key];return true;
+}
+function b17TargetItem(target){return (target.libraryId&&byId(target.libraryId))||(target.tmdbId!=null&&findTmdbLibraryItem(target.mediaType,target.tmdbId))||null}
+function b17EpisodeWatched(it,s,e){
+  const r=state.b17Marks?.[b17Key(idFor(it),s,e)];if(r)return r.watched;
+  const ref=tmdbReferenceFor(it),identityKey=ref?`tmdb:tv:${ref.id}`:`library:${idFor(it)}`;
+  const progress=state.playbackProgress||{};
+  return Object.values(progress).some(p=>p.kind==='episode'&&p.seasonNumber===s&&p.episodeNumber===e&&p.completed&&(p.libraryId===idFor(it)||p.identityKey===identityKey));
+}
+function b17RecordCompletion(target){
+  const it=b17TargetItem(target);if(!it)return false;
+  if(target.kind==='episode'&&it.type==='S')return b17MakeMark(it,Number(target.seasonNumber),Number(target.episodeNumber),true,'player',target.episodeTitle);
+  if(target.kind==='movie'&&it.type==='M'){const changed=b17MakeMark(it,0,0,true,'player');if(!isWatched(it))state.watched=[...state.watched,idFor(it)];return changed}return false;
+}
+function b17DateKey(ms){const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function b17MonthDays(year,month){const offset=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();return [...Array(offset).fill(null),...Array.from({length:days},(_,i)=>i+1)]}
+function b17JournalRows(marks){return Object.values(b17Normalize(marks)).filter(r=>r.watched).sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id))}
+function b17Stats(rows){return {films:rows.filter(r=>r.type==='M').length,episodes:rows.filter(r=>r.episode>0).length,shows:rows.filter(r=>r.type==='S'&&!r.episode).length}}
+function b17SeasonList(it){
+  const map=new Map(seriesTonightSeasons(it).map(s=>[Number(s.season_number),Math.max(0,Number(s.episode_count)||0)]));
+  for(const r of Object.values(state.b17Marks||{}))if(r.id===idFor(it)&&r.season>0&&!map.has(r.season))map.set(r.season,0);
+  for(const p of Object.values(state.playbackProgress||{}))if(p.kind==='episode'&&(b17TargetItem(p)&&idFor(b17TargetItem(p))===idFor(it))&&!map.has(p.seasonNumber))map.set(p.seasonNumber,0);
+  return [...map.entries()].sort((a,b)=>a[0]-b[0]);
+}
+function b17OpenEpisodeSeasons(it,focusId=''){
+  const seasons=b17SeasonList(it);openModal(`<h2>Учёт серий</h2><p>${esc(it.title)}</p><p class="b16-muted">Отметки отдельных серий не отмечают весь сериал просмотренным. Даты добавляются только при новой отметке или завершении в плеере.</p><div class="b17-stack">${seasons.map(([s,n])=>`<button type="button" class="small-btn" id="b17Season${s}" data-b17-season="${s}">Сезон ${s}${n?' · '+n+' серий':''}</button>`).join('')||'<p class="b16-muted">Нет данных о сезонах. Открой карточку с интернетом, чтобы получить сведения TMDB.</p>'}</div>`);
+  $$('#modal [data-b17-season]').forEach(b=>b.onclick=()=>b17OpenEpisodes(it,Number(b.dataset.b17Season),seasons.find(x=>x[0]===Number(b.dataset.b17Season))[1]));
+  if(focusId)requestAnimationFrame(()=>document.getElementById(focusId)?.focus());
+}
+function b17EpisodeList(it,s,count){const result=new Map();for(let i=1;i<=Math.min(count,500);i++)result.set(i,'');for(const r of Object.values(state.b17Marks||{}))if(r.id===idFor(it)&&r.season===s)result.set(r.episode,r.episodeTitle);for(const p of Object.values(state.playbackProgress||{}))if(p.kind==='episode'&&(b17TargetItem(p)&&idFor(b17TargetItem(p))===idFor(it))&&p.seasonNumber===s)result.set(p.episodeNumber,p.episodeTitle||'');return result}
+let b17EpisodeRequest=0;
+function b17OpenEpisodes(it,s,count){
+  const request=++b17EpisodeRequest,entries=b17EpisodeList(it,s,count);let page=0;
+  openSubModal(`Учёт серий · сезон ${s}`,`<p>${esc(it.title)}</p><p id="b17EpisodeStatus" class="b16-muted"></p><div id="b17EpisodeRows" class="b17-stack"></div><div class="b16-actions"><button type="button" id="b17PrevEpisodes" class="small-btn">←</button><button type="button" id="b17NextEpisodes" class="small-btn">→</button></div>`,()=>b17OpenEpisodeSeasons(it,'b17Season'+s));
+  const host=$('#b17EpisodeRows');const draw=()=>{if(!host.isConnected||request!==b17EpisodeRequest)return;const all=[...entries].sort((a,b)=>a[0]-b[0]),pages=Math.max(1,Math.ceil(all.length/20));page=Math.min(page,pages-1);$('#b17EpisodeStatus').textContent=`Отмечено: ${all.filter(([e])=>b17EpisodeWatched(it,s,e)).length} из ${all.length} известных · ${page+1}/${pages}`;host.innerHTML=all.slice(page*20,page*20+20).map(([e,t])=>`<button type="button" class="small-btn b17-episode" data-b17-episode="${e}" aria-pressed="${b17EpisodeWatched(it,s,e)}">${b17EpisodeWatched(it,s,e)?'✓':'○'} ${esc(episodeCode(s,e))}${t?' · '+esc(t):''}</button>`).join('')||'<p>Список пока недоступен.</p>';host.querySelectorAll('button').forEach(b=>b.onclick=()=>{const e=Number(b.dataset.b17Episode),next=!b17EpisodeWatched(it,s,e);b17MakeMark(it,s,e,next,'manual',entries.get(e));saveState({reason:'episode-mark'});draw();host.querySelector(`[data-b17-episode="${e}"]`)?.focus()});$('#b17PrevEpisodes').disabled=page===0;$('#b17NextEpisodes').disabled=page===pages-1};
+  $('#b17PrevEpisodes').onclick=()=>{page--;draw();host.querySelector('button')?.focus()};$('#b17NextEpisodes').onclick=()=>{page++;draw();host.querySelector('button')?.focus()};draw();
+  const ref=tmdbReferenceFor(it);if(!ref||navigator.onLine===false)return;
+  getTmdbSeasonDetailsCached(ref.id,s).then(details=>{if(request!==b17EpisodeRequest||!host.isConnected||$('#modalBg').classList.contains('hidden'))return;for(const e of details.episodes||[])if(Number.isSafeInteger(Number(e.episode_number))&&Number(e.episode_number)>0&&Number(e.episode_number)<=100000)entries.set(Number(e.episode_number),String(e.name||''));const active=document.activeElement?.dataset.b17Episode;draw();if(active)host.querySelector(`[data-b17-episode="${Number(active)}"]`)?.focus()}).catch(()=>{});
+}
+function b17OpenJournal(){const today=new Date();let year=today.getFullYear(),month=today.getMonth(),day=null,page=0;openModal(`<h2>История просмотров</h2><p class="b16-muted">Последняя датированная отметка фильма, сериала или серии. Старые отметки без даты не включены; повторные просмотры пока не учитываются отдельно.</p><div id="b17Journal"></div>`);const host=$('#b17Journal');
+  const draw=(focus='')=>{if(!host.isConnected)return;const rows=b17JournalRows(state.b17Marks),prefix=`${year}-${String(month+1).padStart(2,'0')}`,monthly=rows.filter(r=>b17DateKey(r.at).startsWith(prefix)),stats=b17Stats(monthly),counts={};for(const r of monthly){const k=b17DateKey(r.at);counts[k]=(counts[k]||0)+1}const filtered=day?monthly.filter(r=>b17DateKey(r.at)===day):monthly,pages=Math.max(1,Math.ceil(filtered.length/20));page=Math.min(page,pages-1);
+    host.innerHTML=`<div class="b17-month"><button type="button" class="small-btn" id="b17MonthPrev" aria-label="Предыдущий месяц">←</button><b>${esc(new Date(year,month,1).toLocaleDateString('ru-RU',{year:'numeric',month:'long'}))}</b><button type="button" class="small-btn" id="b17MonthNext" aria-label="Следующий месяц">→</button></div><div class="b17-calendar">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span>${d}</span>`).join('')}${b17MonthDays(year,month).map(d=>{if(d===null)return '<span></span>';const k=prefix+'-'+String(d).padStart(2,'0'),n=counts[k]||0;return `<button type="button" class="small-btn ${n?'b17-has':''}" data-b17-day="${k}" aria-pressed="${day===k}" aria-label="${d}: ${n} отметок">${d}${n?`<small>${n}</small>`:''}</button>`}).join('')}</div><p>За месяц: ${stats.films} фильмов · ${stats.episodes} серий · ${stats.shows} отметок целых сериалов</p><button type="button" class="small-btn" id="b17AllDays">Весь месяц</button><div class="b17-stack">${filtered.slice(page*20,page*20+20).map((r,i)=>`<div class="b17-record"><b>${esc(r.title||'Без названия')}${r.episode?' · '+esc(episodeCode(r.season,r.episode)):''}</b><small>${esc(new Date(r.at).toLocaleString('ru-RU'))} · ${r.source==='player'?'Плеер':'Вручную'}${r.episodeTitle?' · '+esc(r.episodeTitle):''}</small><button type="button" class="small-btn" data-b17-open="${i}" ${byId(r.id)?'':'disabled'}>Карточка</button></div>`).join('')||'<p class="b16-muted">Нет датированных отметок за выбранный период.</p>'}</div><div class="b16-actions"><button type="button" class="small-btn" id="b17JournalPrev" ${page===0?'disabled':''}>←</button><span>${page+1}/${pages}</span><button type="button" class="small-btn" id="b17JournalNext" ${page===pages-1?'disabled':''}>→</button></div>`;
+    const changeMonth=step=>{const d=new Date(year,month+step,1);year=d.getFullYear();month=d.getMonth();day=null;page=0;draw(step<0?'b17MonthPrev':'b17MonthNext')};$('#b17MonthPrev').onclick=()=>changeMonth(-1);$('#b17MonthNext').onclick=()=>changeMonth(1);$('#b17AllDays').onclick=()=>{day=null;page=0;draw('b17AllDays')};host.querySelectorAll('[data-b17-day]').forEach(b=>{b.id='b17Day'+b.dataset.b17Day;b.onclick=()=>{day=b.dataset.b17Day;page=0;draw(b.id)}});host.querySelectorAll('[data-b17-open]').forEach(b=>b.onclick=()=>{const r=filtered[page*20+Number(b.dataset.b17Open)];if(r&&byId(r.id))openLibraryDetail(r.id,{itemKey:'control:profileJournal',triggerRole:'details'})});$('#b17JournalPrev').onclick=()=>{page--;draw('b17AllDays')};$('#b17JournalNext').onclick=()=>{page++;draw('b17AllDays')};if(focus)document.getElementById(focus)?.focus();};draw();
+}
+$('#profileJournal').onclick=b17OpenJournal;
 
 function updateStagingNetworkStatus(){
   const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
@@ -3906,7 +3977,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta16-staging-discovery1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta17-staging-history1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
