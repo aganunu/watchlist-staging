@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="watchlist-build" content="beta15-staging-rc7">
+<meta name="watchlist-build" content="beta16-staging-discovery1">
 <title>Watchlist STAGING - Beta 15</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -200,10 +200,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 input[data-rc7-search="true"]{cursor:pointer;caret-color:transparent}
 input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offset:-3px}
 
+/* B16 local features, inherit RC7 theme tokens */
+.b16-shelf-off,.b16-history[hidden]{display:none!important}.b16-toolbar,.b16-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.b16-toolbar button,.b16-actions button{min-height:44px}.b16-toolbar .small-btn{flex:1}.b16-muted,.b16-history-label{color:var(--muted);font-size:.9em}.b16-history{margin:8px 0 16px}.b16-history-chips{display:flex;gap:8px;overflow-x:auto;padding:5px 3px 8px;scroll-padding:8px}.b16-history-chips button{flex:0 0 auto;max-width:min(360px,85vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}.b16-config-row{display:grid;grid-template-columns:minmax(0,1fr) auto 44px 44px;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px}.b16-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b16-filter{text-align:left;min-height:58px}.b16-filter small,.b16-result small{display:block;color:var(--muted);overflow-wrap:anywhere}.b16-filter b{display:block;overflow-wrap:anywhere}.b16-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.b16-choices button{min-height:44px}.b16-choices [aria-pressed=true],.b16-actions [aria-pressed=true],.b16-config-row [aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}.b16-result{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.b16-result b{overflow-wrap:anywhere}.b16-reason{font-size:11px!important;white-space:normal!important;color:var(--muted)!important;line-height:1.35}.b16-result button{min-height:42px}@media(max-width:480px){.b16-config-row{grid-template-columns:minmax(0,1fr) auto 38px 38px}.b16-result{grid-template-columns:1fr 1fr}.b16-result>div{grid-column:1/-1}.b16-choices{grid-template-columns:1fr}}
+
 </style>
 
 </head>
-<body><aside id="stagingBanner">STAGING RC7 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
+<body><aside id="stagingBanner">STAGING BETA 16 D1 - TEST DATA ONLY <span id="stagingNetworkStatus" role="status" aria-live="polite"></span></aside>
 
 <aside class="desktop-side">
   <button class="active" data-view="home">⌂</button>
@@ -235,11 +238,14 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
     <button class="quick-action" id="tonightAction"><b>🌆 Сегодня вечером</b><span id="tonightActionText">Выбрать фильм или сериал</span></button>
     <button class="quick-action" id="doubleAction"><b>🎬+📺 Двойной сеанс</b><span>Случайный фильм + сериал</span></button>
   </div>
-  <div id="tonightSlot"></div>
+  <div class="b16-toolbar"><button type="button" class="small-btn gold" id="b16PickBtn">Умный подбор</button><button type="button" class="small-btn" id="b16HomeSettings">Настроить главную</button></div>
+  <div id="b16Shelves"><div id="tonightSlot"></div>
 
   <section class="section continue-section hidden" id="continueSection"><div class="section-head"><h2>Продолжить просмотр</h2><div class="section-actions"><button type="button" class="carousel-nav" data-carousel-nav="continueCarousel" data-dir="-1" aria-label="Прокрутить продолжение просмотра влево">←</button><button type="button" class="carousel-nav" data-carousel-nav="continueCarousel" data-dir="1" aria-label="Прокрутить продолжение просмотра вправо">→</button></div></div><div class="carousel-shell"><div class="carousel" id="continueCarousel" aria-label="Продолжить просмотр"></div></div></section>
   <section class="section"><div class="section-head"><h2>Высокий рейтинг</h2><div class="section-actions"><button type="button" class="carousel-nav" data-carousel-nav="topCarousel" data-dir="-1" aria-label="Прокрутить высокий рейтинг влево">←</button><button type="button" class="carousel-nav" data-carousel-nav="topCarousel" data-dir="1" aria-label="Прокрутить высокий рейтинг вправо">→</button><button class="ghost" data-view="list">Все ›</button></div></div><div class="carousel-shell"><div class="carousel" id="topCarousel" aria-label="Высокий рейтинг"></div></div></section>
   <section class="section"><div class="section-head"><h2>В избранном</h2><div class="section-actions"><button type="button" class="carousel-nav" data-carousel-nav="favoritesCarousel" data-dir="-1" aria-label="Прокрутить избранное влево">←</button><button type="button" class="carousel-nav" data-carousel-nav="favoritesCarousel" data-dir="1" aria-label="Прокрутить избранное вправо">→</button><button class="ghost" data-view="list" data-state-go="favorite">Все ›</button></div></div><div class="carousel-shell"><div class="carousel" id="favoritesCarousel" aria-label="Избранное"></div></div></section>
+  <section class="section" id="b16Recommendations"><div class="section-head"><h2>Для вас</h2><div class="section-actions"><button type="button" class="carousel-nav" data-carousel-nav="b16RecCarousel" data-dir="-1" aria-label="Рекомендации влево">←</button><button type="button" class="carousel-nav" data-carousel-nav="b16RecCarousel" data-dir="1" aria-label="Рекомендации вправо">→</button></div></div><div class="carousel-shell"><div class="carousel" id="b16RecCarousel" aria-label="Локальные рекомендации"></div></div></section>
+  </div>
 </section>
 
 <section class="view" id="view-list">
@@ -256,6 +262,7 @@ input[data-rc7-search="true"]:focus{outline:3px solid var(--gold2);outline-offse
 <section class="view" id="view-search">
   <h1 class="page-title">Поиск</h1><div class="page-sub">Глобальный каталог фильмов и сериалов TMDB.</div>
   <form class="search-wrap" id="globalSearchForm"><input id="search" placeholder="Найти фильм или сериал…" autocomplete="off"><button type="submit" class="filter-open">⌕ Найти</button></form>
+  <div class="b16-history" id="b16GlobalHistory" hidden></div>
   <div class="filter-panel" id="searchFilters">
     <button class="chip active" data-search-type="all">Все</button><button class="chip" data-search-type="M">Фильмы</button><button class="chip" data-search-type="S">Сериалы</button><button class="chip" id="clearSearch">Очистить</button>
   </div>
@@ -704,7 +711,7 @@ async function ensureCloudRecoverySession(){
 }
 function syncTimeText(value){if(!value)return 'ещё не выполнялась';const date=new Date(value);return Number.isNaN(date.getTime())?'ещё не выполнялась':date.toLocaleString('ru-RU')}
 function renderSyncCard(){
-  const host=$('#syncCard');if(!host)return;
+  const host=$('#syncCard');if(!host)return;b16RenderHistory();
   const recovery=loadCloudRecoverySession();
   if(recovery){host.innerHTML=`<div class="sync-head"><div><b>🔐 Завершите смену пароля</b><small>Облачная синхронизация приостановлена до завершения восстановления.</small></div><span class="sync-badge">Recovery</span></div><div class="sync-actions"><button type="button" class="small-btn gold" id="cloudResumeRecovery">Продолжить</button></div>`;$('#cloudResumeRecovery').onclick=()=>openCloudPasswordRecovery();return}
   const session=cloudSession||loadCloudSession(),user=session&&session.user,meta=loadCloudMeta(),hasUndo=!!localStorage.getItem(CLOUD_PULL_UNDO_KEY);
@@ -995,15 +1002,15 @@ function writeAppRoute(hash,{replace=false,force=false}={}){
 function markProfileRouteSection(section,{route=true}={}){activeProfileRouteSection=section;if(route)writeAppRoute(appRouteHash('profile',{section}))}
 function captureDetailNavigation(descriptor,origin={}){
   if(currentView==='detail'&&detailNavState)return;
-  detailNavState={sourceView:currentView,scrollY:window.scrollY,renderLimit,carouselPositions:carouselPositions(),itemKey:origin.itemKey||detailDescriptorKey(descriptor),triggerRole:origin.triggerRole||detailTriggerRole(origin.trigger),descriptor:Object.assign({},descriptor),randomMode:!!origin.randomMode};
+  detailNavState={sourceView:currentView,scrollY:window.scrollY,renderLimit,carouselPositions:carouselPositions(),itemKey:origin.itemKey||detailDescriptorKey(descriptor),triggerRole:origin.triggerRole||detailTriggerRole(origin.trigger),shelfId:origin.trigger?.closest('.carousel')?.id||'',descriptor:Object.assign({},descriptor),randomMode:!!origin.randomMode};
 }
 function findDetailReturnTarget(snapshot){
   const view=$('#view-'+snapshot.sourceView);if(!view)return null;
   const role=snapshot.triggerRole,key=snapshot.itemKey||'';
   if(key.startsWith('control:'))return document.getElementById(key.slice(8))||view.querySelector('h1,button,input,[tabindex]');
   if(key.startsWith('library:')){
-    const id=key.slice(8),triggers=[...view.querySelectorAll('.detail-trigger')].filter(x=>x.dataset.id===id);
-    return triggers.find(x=>detailTriggerRole(x)===role)||triggers[0]||null;
+    const id=key.slice(8),triggers=[...view.querySelectorAll('.detail-trigger')].filter(x=>x.dataset.id===id&&isTvFocusable(x));
+    return triggers.find(x=>snapshot.shelfId&&x.closest('.carousel')?.id===snapshot.shelfId&&detailTriggerRole(x)===role)||triggers.find(x=>detailTriggerRole(x)===role)||triggers[0]||view.querySelector('#b16PickBtn, #listSearch, #search, #homeSearch');
   }
   if(key.startsWith('tmdb:')){
     const parts=key.split(':'),type=parts[1],id=parts.slice(2).join(':'),row=[...view.querySelectorAll('.tmdb-result')].find(x=>x.dataset.type===type&&x.dataset.id===id);
@@ -1037,7 +1044,7 @@ function updateProfile(){
   renderSyncCard();
 }
 function renderSearch(){
-  const box=$('#searchResults'),query=globalSearchQuery.trim();
+  b16RenderHistory();const box=$('#searchResults'),query=globalSearchQuery.trim();
   const results=globalSearchState.results.filter(x=>searchType==='all'||(searchType==='M'?x.media_type==='movie':x.media_type==='tv'));
   if(globalSearchState.status==='loading'){
     $('#searchCount').textContent='Поиск в TMDB…';
@@ -1137,9 +1144,9 @@ function composeHomeShelves(){
     }
     return selected;
   };
-  const progress=take(continuePlaybackEntries(),([,entry])=>homeProgressIdentity(entry),PLAYBACK_PROGRESS_LIMIT);
-  const favorites=take(items.filter(isFav),homeLibraryIdentity,12);
-  const top=take(items.filter(item=>ratingOf(item)!=null).sort(ratingCompare),homeLibraryIdentity,12);
+  const progress=b16ShelfEnabled('continue')?take(continuePlaybackEntries(),([,entry])=>homeProgressIdentity(entry),PLAYBACK_PROGRESS_LIMIT):[];
+  const favorites=b16ShelfEnabled('favorites')?take(items.filter(isFav),homeLibraryIdentity,12):[];
+  const top=b16ShelfEnabled('top')?take(items.filter(item=>ratingOf(item)!=null).sort(ratingCompare),homeLibraryIdentity,12):[];
   return {progress,favorites,top};
 }
 function continueProgressCard(key,entry,index){
@@ -1158,10 +1165,10 @@ function renderedHomeCardIdentity(card,progress){
 }
 function focusContinuePlayback({progressKey,identity,fromPoster}){
   const progress=normalizePlaybackProgress(state);
-  const cards=$$('#view-home .carousel .media-card');
+  const cards=$$('#view-home .carousel .media-card').filter(node=>node.getClientRects().length);
   const card=cards.find(node=>node.dataset.progressKey&&node.dataset.progressKey===progressKey)||
     cards.find(node=>identity&&renderedHomeCardIdentity(node,progress)===identity);
-  const control=card?.querySelector(fromPoster?'.detail-poster':'.detail-title')||$('#continueCarousel .continue-open')||$('#homeSearch');
+  const control=card?.querySelector(fromPoster?'.detail-poster':'.detail-title')||$$('#continueCarousel .continue-open').find(isTvFocusable)||$('#homeSearch');
   control?.focus({preventScroll:true});
   control?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
@@ -1215,7 +1222,7 @@ function renderHomeLibraryShelf(carousel,entries,emptyText){
   carousel.scrollLeft=left;
   bindDetailTriggers(carousel);bindCarouselNavigation(carousel);
 }
-function renderCarousels(){renderContinueWatching()}
+function renderCarousels(){renderContinueWatching();b16RenderHome()}
 function renderList(){const show=filtered.slice(0,renderLimit),box=$('#list');$('#resultCount').textContent=`Найдено: ${filtered.length}`;box.innerHTML=show.length?show.map(rowHTML).join(''):'<div class="empty">Ничего не найдено</div>';$('#sentinel').textContent=renderLimit<filtered.length?'Показать ещё':'';highlightLibrarySearch(box,libraryQuery);bindRowsIn(box)}
 function bindRows(){}
 function updateStats(){const watched=items.filter(isWatched).length,fav=items.filter(isFav).length,rs=items.map(ratingOf).filter(x=>x!=null);$('#heroCount').textContent=`${items.length} позиций в вашем списке`;$('#favNum').textContent=fav;$('#avgNum').textContent=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'—';$('#watchedNum').textContent=watched;$('#watchedSub').textContent=`из ${items.length}`;$('#status').textContent=`TMDB: ${Object.keys(state.tmdbMeta||{}).length} карточек в локальном кэше · токен ${localStorage.getItem(TOKEN_KEY)?'сохранён':'не задан'}`}
@@ -3230,12 +3237,12 @@ function renderAddSearchModal(restoreScroll=false){
   addPreviewRequest++;
   openModal(`<h2>Добавить фильм или сериал</h2>
     <form class="tmdb-search-form" id="tmdbSearchForm"><input id="tmdbQ" value="${esc(addSearchState.query)}" placeholder="Введите название" autocomplete="off"><button type="submit" class="small-btn gold" id="tmdbGo">Найти в TMDB</button></form>
-    <div class="tmdb-search-results" id="tmdbResults"></div>`);
-  renderTmdbSearchResults();
+    <div class="b16-history" id="b16AddHistory" hidden></div><div class="tmdb-search-results" id="tmdbResults"></div>`);
+  b16RenderHistory();renderTmdbSearchResults();
   $('#tmdbSearchForm').onsubmit=async e=>{
     e.preventDefault();
     const box=$('#tmdbResults'),q=$('#tmdbQ').value.trim();if(!q)return;
-    addSearchState.query=q;addSearchState.scrollTop=0;
+    b16RecordSearch(q);addSearchState.query=q;addSearchState.scrollTop=0;
     const request=++addSearchState.searchRequest;
     box.innerHTML='<div class="tmdb-preview-loading">Ищу…</div>';
     try{
@@ -3686,7 +3693,7 @@ function openProfile(){openModal(`<h2>Профиль и данные</h2><p styl
 $('#homeSearch').oninput=e=>{libraryQuery=e.target.value;$('#listSearch').value=libraryQuery;showView('list');setTimeout(()=>{const input=$('#listSearch');input?.focus();input?.setSelectionRange(libraryQuery.length,libraryQuery.length)},0)};
 $('#listSearch').oninput=e=>{libraryQuery=e.target.value;$('#homeSearch').value=libraryQuery;applyFilters()};
 $('#clearListSearch').onclick=()=>{libraryQuery='';$('#listSearch').value='';$('#homeSearch').value='';applyFilters();$('#listSearch').focus()};
-$('#globalSearchForm').onsubmit=e=>{e.preventDefault();globalSearchQuery=$('#search').value;runGlobalSearch()};
+$('#globalSearchForm').onsubmit=e=>{e.preventDefault();globalSearchQuery=$('#search').value;b16RecordSearch(globalSearchQuery);runGlobalSearch()};
 $('#search').oninput=e=>{globalSearchQuery=e.target.value;if(!globalSearchQuery.trim())runGlobalSearch();else scheduleGlobalSearch()};
 $('#clearSearch').onclick=()=>{globalSearchQuery='';$('#search').value='';runGlobalSearch();$('#search').focus()};
 $('#sort').onchange=e=>{sortMode=e.target.value;applyFilters()};
@@ -3756,7 +3763,7 @@ function rc7PushKeyboard(k){try{k.historyURL=location.href;k.historyId=String(Da
 function rc7FinishClose(k,commit){
   if(!k.input.isConnected)return;
   if(commit){k.input.value=k.value;k.input.dispatchEvent(new Event('input',{bubbles:true}));
-    if(k.input.id==='search')runGlobalSearch();
+    if(k.input.id==='search'){b16RecordSearch(k.value);runGlobalSearch();}
     else if(k.input.id==='tmdbQ'){const form=k.input.form;if(form){if(typeof form.requestSubmit==='function')form.requestSubmit();else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}}
     else if(k.input.id==='manualQuery')$('#manualSearchBtn')?.click();}
   const target=k.input.id==='homeSearch'&&commit?$('#listSearch'):k.input;
@@ -3798,7 +3805,7 @@ function rc5KeyboardEvent(event){
   const k=rc5Keyboard;if(!k)return false;
   if(!k.input.isConnected){rc5CloseKeyboard();return false}
   if(rc7BackKey(event)){event.preventDefault();event.stopImmediatePropagation();rc5CloseKeyboard();return true}
-  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();const buttons=[...k.panel.querySelectorAll('button')],active=document.activeElement;const next=event.key==='Tab'?buttons[(buttons.indexOf(active)+(event.shiftKey?-1:1)+buttons.length)%buttons.length]:tvDirectionalCandidate(active?.closest('.rc5-keyboard')?active:buttons[0],event.key.slice(5).toLowerCase(),buttons);(next||buttons[0])?.focus();return true}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();const buttons=[...k.panel.querySelectorAll('button')],active=document.activeElement;const next=event.key==='Tab'?buttons[(buttons.indexOf(active)+(event.shiftKey?-1:1)+buttons.length)%buttons.length]:b16KeyboardMove(k,active,event.key.slice(5).toLowerCase());(next||buttons[0])?.focus();return true}
   if((event.key==='Enter'||event.key===' ')&&!k.panel.contains(document.activeElement)){event.preventDefault();event.stopImmediatePropagation();k.panel.querySelector('button')?.focus();return true}
   return false;
 }
@@ -3847,6 +3854,51 @@ window.visualViewport?.addEventListener('resize',rc6ScheduleViewport);
 window.visualViewport?.addEventListener('scroll',rc6ScheduleViewport);
 new MutationObserver(rc6ScheduleViewport).observe(document.getElementById('modalBg'),{attributes:true,attributeFilter:['class']});
 
+// B16: local Discovery, search history and Home layout. No network or state schema changes.
+const B16_SHELF_KEY='watchlist_staging_b16_shelves';
+const B16_HISTORY_PREFIX='watchlist_staging_b16_search_history:';
+const B16_SHELVES=['tonight','continue','top','favorites','recommend'];
+const B16_SHELF_NAMES={tonight:'Сегодня вечером (карточка)',continue:'Продолжить просмотр',top:'Высокий рейтинг',favorites:'В избранном',recommend:'Для вас'};
+const B16_GENRES={action:'Боевик',adventure:'Приключения',animation:'Мультфильм',comedy:'Комедия',crime:'Криминал',documentary:'Документальный',drama:'Драма',family:'Семейный',fantasy:'Фэнтези',history:'История',horror:'Ужасы',music:'Музыка',mystery:'Детектив',romance:'Мелодрама','science fiction':'Фантастика','tv movie':'Телефильм',thriller:'Триллер',war:'Военный',western:'Вестерн','action & adventure':'Боевик и приключения','sci-fi & fantasy':'Фантастика и фэнтези',kids:'Детский',news:'Новости',reality:'Реалити',soap:'Мыльная опера',talk:'Ток-шоу','war & politics':'Война и политика'};
+function b16Fold(v){return String(v??'').trim().toLocaleLowerCase('ru-RU').replace(/ё/g,'е').normalize('NFKC')}
+function b16Genres(it){return [...new Set((Array.isArray(it.genres)?it.genres:[]).map(g=>typeof g==='string'?g:g?.name).filter(g=>typeof g==='string'&&g.trim()).map(g=>Object.prototype.hasOwnProperty.call(B16_GENRES,b16Fold(g))?B16_GENRES[b16Fold(g)]:g.trim()))]}
+function b16Rating(v){if(v==null||v===''||typeof v==='boolean')return null;const n=Number(v);return Number.isFinite(n)&&n>0&&n<=10?n:null}
+function b16Duration(it){if(it.type==='S'||typeof it.runtime==='boolean')return null;const n=Number(it.runtime);return Number.isFinite(n)&&n>0&&n<=1440?n:null}
+function b16NormalizeShelves(raw){const order=Array.isArray(raw?.order)?raw.order:[],hidden=Array.isArray(raw?.hidden)?raw.hidden:[];return {order:[...new Set([...order.filter(x=>B16_SHELVES.includes(x)),...B16_SHELVES])],hidden:[...new Set(hidden.filter(x=>B16_SHELVES.includes(x)))]}}
+function b16Load(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch(_){return fallback}}
+function b16Save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}}
+let b16ShelfPrefs=b16NormalizeShelves(b16Load(B16_SHELF_KEY,null));
+function b16ShelfEnabled(name){return !b16ShelfPrefs.hidden.includes(name)}
+function b16MoveShelf(prefs,name,step){const p=b16NormalizeShelves(prefs),from=p.order.indexOf(name),to=from+step;if(from>=0&&to>=0&&to<p.order.length)[p.order[from],p.order[to]]=[p.order[to],p.order[from]];return p}
+function b16CleanQuery(value){if(typeof value!=='string')return '';const q=value.trim().replace(/\s+/g,' ');return q.length>120||/https?:\/\/|(?:^|\s)bearer\s|^[A-Za-z0-9_-]{40,}(?:\.[A-Za-z0-9_-]+)*$/i.test(q)?'':q}
+function b16HistoryList(raw){if(!Array.isArray(raw))return [];const seen=new Set(),out=[];for(const x of raw){const q=b16CleanQuery(x),k=b16Fold(q);if(!q||seen.has(k))continue;seen.add(k);out.push(q);if(out.length===12)break}return out}
+function b16HistoryKey(){const id=(cloudSession||loadCloudSession())?.user?.id;return B16_HISTORY_PREFIX+(typeof id==='string'&&/^[a-z0-9-]{1,80}$/i.test(id)?id:'local')}
+function b16RecordSearch(query){const q=b16CleanQuery(query);if(!q)return;const key=b16HistoryKey();b16Save(key,b16HistoryList([q,...b16HistoryList(b16Load(key,[]))]));b16RenderHistory()}
+function b16SubmitForm(form){if(!form)return;if(typeof form.requestSubmit==='function')form.requestSubmit();else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
+function b16HistoryChoose(query,mode){const input=document.getElementById(mode==='add'?'tmdbQ':'search');if(!input)return;input.value=query;if(mode==='global')globalSearchQuery=query;b16SubmitForm(input.form);if(input.getClientRects().length&&rc7Managed(input))input.focus({preventScroll:true})}
+function b16RenderHistory(){if(!window.b16DiscoveryReady)return;const key=b16HistoryKey(),history=b16HistoryList(b16Load(key,[]));for(const [id,mode] of [['b16GlobalHistory','global'],['b16AddHistory','add']]){const host=document.getElementById(id);if(!host)continue;const sig=JSON.stringify([key,history]);if(host.dataset.signature===sig)continue;host.dataset.signature=sig;host.replaceChildren();host.hidden=!history.length;if(!history.length)continue;const label=document.createElement('span');label.className='b16-history-label';label.textContent='Недавние запросы · только на этом устройстве';const controls=document.createElement('div');controls.className='b16-history-chips';for(const q of history){const b=document.createElement('button');b.type='button';b.className='small-btn';b.textContent=q;b.onclick=()=>b16HistoryChoose(q,mode);controls.append(b)}const clear=document.createElement('button');clear.type='button';clear.className='small-btn';clear.textContent='Очистить историю';clear.onclick=()=>{try{localStorage.removeItem(key)}catch(_){}b16RenderHistory();const input=document.getElementById(mode==='add'?'tmdbQ':'search');if(rc7Managed(input))input.focus({preventScroll:true})};controls.append(clear);host.append(label,controls)}}
+const B16_MOODS={light:['Комедия','Семейный','Мультфильм','Мелодрама'],tense:['Триллер','Детектив','Криминал','Ужасы'],inspire:['Драма','Семейный','Музыка','История'],dynamic:['Боевик','Приключения','Фантастика','Боевик и приключения','Фантастика и фэнтези']};
+function b16HasGenre(genres,wanted){return genres.some(g=>b16Fold(g)===b16Fold(wanted))}
+function b16Models(list){return list.map(it=>({item:it,id:idFor(it),identity:homeLibraryIdentity(it),type:it.type,title:String(it.title||''),genres:b16Genres(it),rating:b16Rating(ratingOf(it)),minutes:b16Duration(it),watched:isWatched(it),favorite:isFav(it)}))}
+function b16Pick(models,f){const counts={type:0,watched:0,genre:0,mood:0,rating:0,time:0,unknown:0},matches=[],unknown=[];const seen=new Set(),watchedIdentities=new Set(models.filter(m=>m.watched).map(m=>m.identity));for(const m of models){if(f.type!=='all'&&m.type!==f.type){counts.type++;continue}if(f.unwatched&&watchedIdentities.has(m.identity)){counts.watched++;continue}if(f.genre!=='all'&&!b16HasGenre(m.genres,f.genre)){counts.genre++;continue}if(f.mood!=='any'&&!(B16_MOODS[f.mood]||[]).some(g=>b16HasGenre(m.genres,g))){counts.mood++;continue}if(f.rating>0&&(m.rating===null||m.rating<f.rating)){counts.rating++;continue}if(f.minutes>0&&m.minutes!==null&&m.minutes>f.minutes){counts.time++;continue}if(seen.has(m.identity))continue;seen.add(m.identity);if(f.minutes>0&&m.minutes===null){counts.unknown++;if(f.unknown)unknown.push(m);continue}matches.push(m)}const sort=(a,b)=>(b.rating??-1)-(a.rating??-1)||a.title.localeCompare(b.title,'ru');return {matches:matches.sort(sort),unknown:unknown.sort(sort),counts}}
+function b16Recommend(models,limit=12){const seen=new Set(),weights=new Map(),watched=new Set(models.filter(m=>m.watched||m.favorite).map(m=>m.identity));for(const m of models){if(seen.has(m.identity)||(!m.favorite&&!m.watched))continue;seen.add(m.identity);for(const g of m.genres)weights.set(g,(weights.get(g)||0)+(m.favorite?3:1))}const result=[],used=new Set();for(const m of models){if(watched.has(m.identity)||m.favorite||used.has(m.identity))continue;const g=m.genres.filter(x=>weights.has(x)).sort((a,b)=>weights.get(b)-weights.get(a));if(!g.length)continue;used.add(m.identity);const affinity=g.reduce((n,x)=>n+Math.min(12,weights.get(x)),0);result.push({...m,score:affinity+(m.rating??0)/10,reason:'Общие жанры с избранным / просмотренным: '+g.slice(0,2).join(', ')})}return result.sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'ru')).slice(0,limit)}
+function b16ShelfNodes(){return {tonight:$('#tonightSlot'),continue:$('#continueSection'),top:$('#topCarousel')?.closest('.section'),favorites:$('#favoritesCarousel')?.closest('.section'),recommend:$('#b16Recommendations')}}
+function b16ApplyShelves(){const host=$('#b16Shelves');if(!host)return;const nodes=b16ShelfNodes();const wanted=b16ShelfPrefs.order.map(k=>nodes[k]).filter(Boolean);if(wanted.some((n,i)=>host.children[i]!==n)){const active=document.activeElement;for(const n of wanted)host.append(n);if(active&&isTvFocusable(active))active.focus({preventScroll:true})}for(const [key,node] of Object.entries(nodes)){if(node)node.classList.toggle('b16-shelf-off',!b16ShelfEnabled(key))}}
+let b16RecSignature='';
+function b16RenderHome(){b16ApplyShelves();const box=$('#b16RecCarousel'),section=$('#b16Recommendations');if(!box||!section||!b16ShelfEnabled('recommend'))return;const rec=b16Recommend(b16Models(items)),markup=rec.length?rec.map(m=>cardHTML(m.item).replace(/<\/div><\/article>$/,`<span class="b16-reason">${esc(m.reason)}</span></div></article>`)).join(''):'<div class="empty">Добавляй фильмы в избранное и отмечай просмотренные. Здесь появятся непросмотренные позиции твоей библиотеки с общими жанрами.</div>';if(b16RecSignature!==markup){b16RecSignature=markup;const old=document.activeElement,focused=box.contains(old)?old.closest('.media-card')?.dataset.id:null,left=box.scrollLeft;box.classList.toggle('favorites-empty',!rec.length);box.innerHTML=markup;box.scrollLeft=left;bindDetailTriggers(box);bindCarouselNavigation(box);if(focused){const card=[...box.querySelectorAll('.media-card')].find(x=>x.dataset.id===focused);(card?.querySelector('.detail-poster')||$('#b16HomeSettings'))?.focus({preventScroll:true})}}}
+function b16OpenHomeSettings(focusId){const rows=b16ShelfPrefs.order.map((key,i)=>`<div class="b16-config-row"><span>${esc(B16_SHELF_NAMES[key])}</span><button type="button" class="small-btn" id="b16-show-${key}" data-b16-toggle="${key}" aria-pressed="${b16ShelfEnabled(key)}">${b16ShelfEnabled(key)?'Видна':'Скрыта'}</button><button type="button" class="small-btn" id="b16-up-${key}" data-b16-move="${key}" data-step="-1" aria-label="Выше: ${esc(B16_SHELF_NAMES[key])}" ${i===0?'disabled':''}>↑</button><button type="button" class="small-btn" id="b16-down-${key}" data-b16-move="${key}" data-step="1" aria-label="Ниже: ${esc(B16_SHELF_NAMES[key])}" ${i===b16ShelfPrefs.order.length-1?'disabled':''}>↓</button></div>`).join('');openModal(`<h2>Настроить главную</h2><p class="b16-muted">Порядок и видимость сохраняются на этом устройстве. Скрытие полки не удаляет фильмы и отметки.</p>${rows}<p id="b16PrefsStatus" role="status"></p><div class="b16-actions"><button type="button" class="small-btn" id="b16ResetShelves">Сбросить</button><button type="button" class="small-btn gold" id="b16FinishShelves">Готово</button></div>`);const apply=(id)=>{const saved=b16Save(B16_SHELF_KEY,b16ShelfPrefs);renderCarousels();b16OpenHomeSettings(id);if(!saved)$('#b16PrefsStatus').textContent='Не удалось сохранить: настройка действует до перезагрузки.'};$$('#modal [data-b16-toggle]').forEach(b=>b.onclick=()=>{const key=b.dataset.b16Toggle;b16ShelfPrefs.hidden=b16ShelfEnabled(key)?[...b16ShelfPrefs.hidden,key]:b16ShelfPrefs.hidden.filter(x=>x!==key);apply(b.id)});$$('#modal [data-b16-move]').forEach(b=>b.onclick=()=>{b16ShelfPrefs=b16MoveShelf(b16ShelfPrefs,b.dataset.b16Move,Number(b.dataset.step));apply(b.id)});$('#b16ResetShelves').onclick=()=>{b16ShelfPrefs=b16NormalizeShelves(null);apply('b16ResetShelves')};$('#b16FinishShelves').onclick=()=>closeModal();if(focusId)requestAnimationFrame(()=>{const b=document.getElementById(focusId);(b&&!b.disabled?b:$('#b16FinishShelves'))?.focus()})}
+const B16_PICK_DEFAULT={type:'M',minutes:120,rating:7.5,genre:'all',mood:'any',unwatched:true,unknown:false};
+let b16Picker={...B16_PICK_DEFAULT},b16PickerRan=false,b16Page=0;
+function b16Fields(){return {type:{label:'Тип',values:[['M','Фильмы'],['S','Сериалы'],['all','Любой']]},minutes:{label:'До',values:[[0,'Без ограничения'],[60,'60 мин'],[90,'90 мин'],[120,'120 мин'],[150,'150 мин'],[180,'180 мин']]},rating:{label:'Рейтинг от',values:[[0,'Любой'],[6,'6.0'],[7,'7.0'],[7.5,'7.5'],[8,'8.0'],[8.5,'8.5'],[9,'9.0']]},genre:{label:'Жанр',values:[['all','Любой'],...[...new Set(items.flatMap(b16Genres))].sort((a,b)=>a.localeCompare(b,'ru')).map(g=>[g,g])]},mood:{label:'Настроение',values:[['any','Любое'],['light','Лёгкое'],['tense','Напряжённое'],['inspire','Вдохновляющее'],['dynamic','Динамичное']]}}}
+function b16PickerChanged(){b16PickerRan=false;b16Page=0}
+function b16ChooseField(key){const field=b16Fields()[key];if(!field)return;openSubModal(esc(field.label),`<div class="b16-choices">${field.values.map(([v,label],i)=>`<button type="button" class="small-btn" data-b16-value="${i}" aria-pressed="${b16Picker[key]===v}">${esc(label)}</button>`).join('')}</div>`,()=>b16RenderPicker('b16-field-'+key));$$('#modal [data-b16-value]').forEach(b=>b.onclick=()=>{b16Picker[key]=field.values[Number(b.dataset.b16Value)][0];b16PickerChanged();b16RenderPicker('b16-field-'+key)});requestAnimationFrame(()=>$('#modal [aria-pressed="true"]')?.focus())}
+function b16RenderPicker(focusId){const fields=b16Fields();if(!fields.genre.values.some(([v])=>v===b16Picker.genre))b16Picker.genre='all';const controls=Object.entries(fields).map(([key,f])=>`<button type="button" class="small-btn b16-filter" id="b16-field-${key}" data-b16-field="${key}"><small>${esc(f.label)}</small><b>${esc(f.values.find(([v])=>v===b16Picker[key])?.[1]||'Любой')}</b></button>`).join('');openModal(`<h2>Что посмотреть сегодня?</h2><p class="b16-muted">Подбор из твоей библиотеки. Настроение приблизительно определяется по жанрам; новые данные из сети не запрашиваются. Для сериалов выбери время без ограничения или покажи неизвестную длительность отдельно.</p><div class="b16-filters">${controls}</div><div class="b16-actions"><button type="button" class="small-btn" id="b16Unwatched" aria-pressed="${b16Picker.unwatched}">${b16Picker.unwatched?'✓ ':'○ '}Только непросмотренные</button><button type="button" class="small-btn" id="b16Unknown" aria-pressed="${b16Picker.unknown}">${b16Picker.unknown?'✓ ':'○ '}Отдельно показать неизвестную длительность</button></div><div class="b16-actions"><button type="button" class="small-btn gold" id="b16Find">Подобрать</button><button type="button" class="small-btn" id="b16ResetPicker">Сбросить</button></div><div id="b16PickerResults" aria-live="polite"></div>`);$$('#modal [data-b16-field]').forEach(b=>b.onclick=()=>b16ChooseField(b.dataset.b16Field));$('#b16Unwatched').onclick=()=>{b16Picker.unwatched=!b16Picker.unwatched;b16PickerChanged();b16RenderPicker('b16Unwatched')};$('#b16Unknown').onclick=()=>{b16Picker.unknown=!b16Picker.unknown;b16PickerChanged();b16RenderPicker('b16Unknown')};$('#b16ResetPicker').onclick=()=>{b16Picker={...B16_PICK_DEFAULT};b16PickerChanged();b16RenderPicker('b16ResetPicker')};$('#b16Find').onclick=()=>{b16PickerRan=true;b16Page=0;b16DrawResults()};if(b16PickerRan)b16DrawResults();if(focusId)requestAnimationFrame(()=>document.getElementById(focusId)?.focus())}
+function b16DrawResults(){const host=$('#b16PickerResults');if(!host)return;const {matches,unknown,counts}=b16Pick(b16Models(items),b16Picker),pageSize=5,pages=Math.max(1,Math.ceil(matches.length/pageSize),Math.ceil(unknown.length/pageSize));b16Page%=pages;const part=matches.slice(b16Page*pageSize,(b16Page+1)*pageSize),other=unknown.slice(b16Page*pageSize,(b16Page+1)*pageSize);const all=[...part,...other],row=(m,i)=>`<div class="b16-result"><div><b>${esc(m.title)}</b><small>${esc([m.type==='S'?'Сериал':'Фильм',m.minutes!==null?m.minutes+' мин':'Длительность неизвестна',m.rating!==null?'★ '+m.rating.toFixed(1):'Без рейтинга',m.watched?'Просмотрено':'Не просмотрено',...m.genres.slice(0,3)].join(' · '))}</small></div><button type="button" class="small-btn" data-b16-detail="${i}">Карточка</button><button type="button" class="small-btn gold" data-b16-tonight="${i}">На вечер</button></div>`;host.innerHTML=`<h3>Подходят: ${matches.length}</h3>${part.map(row).join('')||'<p class="b16-muted">Нет подходящих позиций на этой странице. Измени фильтры или включи неизвестную длительность.</p>'}${counts.unknown?`<p class="b16-muted">Без подтверждённой длительности: ${counts.unknown}. Сериалы не считаются фильмами по хронометражу.</p>`:''}${other.length?`<h3>Длительность неизвестна — отдельно</h3>${other.map((m,i)=>row(m,i+part.length)).join('')}`:''}${!matches.length&&!unknown.length?`<p class="b16-muted">Исключено по очереди: тип ${counts.type}, просмотр ${counts.watched}, жанр ${counts.genre}, настроение ${counts.mood}, рейтинг ${counts.rating}, время ${counts.time}. Фильтры не ослаблены автоматически.</p>`:''}${pages>1?`<button type="button" class="small-btn" id="b16More">Другой вариант · ${b16Page+1}/${pages}</button>`:''}`;host.querySelectorAll('[data-b16-detail]').forEach(b=>b.onclick=()=>{const m=all[Number(b.dataset.b16Detail)];if(m&&byId(m.id))openLibraryDetail(m.id,{itemKey:'control:b16PickBtn',triggerRole:'details'})});host.querySelectorAll('[data-b16-tonight]').forEach(b=>b.onclick=()=>{const m=all[Number(b.dataset.b16Tonight)],it=m&&byId(m.id);if(!it)return;if(it.type==='S')openSeriesTonightSelector(it,{backFn:()=>b16RenderPicker()});else{setTonight(m.id);closeModal()}});if($('#b16More'))$('#b16More').onclick=()=>{b16Page=(b16Page+1)%pages;b16DrawResults();$('#b16More')?.focus()}}
+// Independent row-wise navigation: adjacent row only; keep x anchor during vertical movement.
+function b16KeyboardMove(k,active,direction){const rows=[...k.panel.querySelectorAll('.rc5-keyrow')].map(r=>[...r.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.disabled));const i=rows.findIndex(r=>r.includes(active));if(i<0){k.b16Anchor=null;return rows.flat()[0]||null}const row=rows[i],j=row.indexOf(active);if(direction==='left'||direction==='right'){k.b16Anchor=null;return row[j+(direction==='left'?-1:1)]||active}const dest=rows[i+(direction==='up'?-1:1)];if(!dest?.length)return active;const rect=active.getBoundingClientRect(),x=k.b16Anchor?.element===active?k.b16Anchor.x:(rect.left+rect.right)/2;let best=null,score=Infinity;for(const b of dest){const r=b.getBoundingClientRect(),distance=Math.max(r.left-x,x-r.right,0),rank=distance*10000+Math.abs((r.left+r.right)/2-x);if(rank<score){score=rank;best=b}}if(best)k.b16Anchor={element:best,x};return best||active}
+$('#b16PickBtn').onclick=()=>{b16PickerRan=false;b16Page=0;b16RenderPicker()};$('#b16HomeSettings').onclick=()=>b16OpenHomeSettings();window.b16DiscoveryReady=true;b16ApplyShelves();b16RenderHistory();
+// END B16 local Discovery
+
 function updateStagingNetworkStatus(){
   const offline=navigator.onLine===false,notice=$('#stagingNetworkStatus');
   if(notice)notice.textContent=offline?' · Офлайн: изменения сохраняются локально':'';
@@ -3854,7 +3906,7 @@ function updateStagingNetworkStatus(){
 }
 window.addEventListener('offline',updateStagingNetworkStatus);window.addEventListener('online',updateStagingNetworkStatus);updateStagingNetworkStatus();
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js?v=beta15-staging-rc7',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
+  navigator.serviceWorker.register('./sw.js?v=beta16-staging-discovery1',{updateViaCache:'none'}).catch(error=>console.warn('Service worker registration failed',error));
 }
 </script>
 </body>
