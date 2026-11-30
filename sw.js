@@ -1,7 +1,7 @@
-const CACHE = 'staging-watchlist-beta15-beta24-staging-online-5';
+const CACHE = 'staging-watchlist-beta15-beta25-staging-torrent-6';
 const CACHE_PREFIX = 'staging-watchlist-beta15-';
-const BUILD_MARKER = 'beta24-staging-online-5';
-const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta24-staging-online-5["'])[^>]*>/i;
+const BUILD_MARKER = 'beta25-staging-torrent-6';
+const BUILD_META_PATTERN = /<meta\b(?=[^>]*\bname\s*=\s*["']watchlist-build["'])(?=[^>]*\bcontent\s*=\s*["']beta25-staging-torrent-6["'])[^>]*>/i;
 const ROOT_URL = new URL('./', self.location.href).href;
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 const ROOT_PATH = new URL(ROOT_URL).pathname;
