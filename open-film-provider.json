@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "type": "watchlist-provider-pack",
+  "providers": [
+    {
+      "name": "Открытые фильмы",
+      "adapter": "snapshot",
+      "endpoint": "https://aganunu.github.io/watchlist-staging/catalogue.json",
+      "version": 1,
+      "id": "open-film-catalogue"
+    }
+  ]
+}
